@@ -1,0 +1,18 @@
+{
+  "description": "Living spec: session-start notes",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/session-start.js"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

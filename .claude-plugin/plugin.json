@@ -1,0 +1,12 @@
+{
+  "name": "living-spec",
+  "version": "0.21.0",
+  "description": "Keep the product spec as a set of agreed records that Claude proposes changes to and people ratify, with a product-owner interview flow and Obsidian views.",
+  "author": {
+    "name": "Radu"
+  },
+  "homepage": "https://github.com/riovescu/livingspec#readme",
+  "repository": "https://github.com/riovescu/livingspec",
+  "license": "MIT",
+  "keywords": ["living-spec", "requirements", "product-specification", "collaboration", "features"]
+}

@@ -1,0 +1,1813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Living spec</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --panel: #fafafa; --side: #fcfcfc; --card: #ffffff;
+  --text: #222222; --muted: #666666; --faint: #8d8d8d; --line: #e5e5e5; --line2: #d6d6d6;
+  --accent: #3b6fd8; --accent-bg: #eef3ff; --accent-text: #2f5bb7;
+  --ok: #2a9d4b; --ok-bg: #e3f4e8; --ok-text: #1f7a3a;
+  --warn-line: #f0c36d; --warn-bg: #fff8e6; --warn-text: #7a5600;
+  --err-line: #e8a29c; --err-bg: #fdecea; --err-text: #9c2219;
+  --tag: #eeeeee; --tag-text: #555555;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1c1e; --panel: #222326; --side: #1f2023; --card: #242528;
+    --text: #e4e4e4; --muted: #a8a8a8; --faint: #808080; --line: #35373b; --line2: #45484d;
+    --accent: #7ea2ff; --accent-bg: #263049; --accent-text: #a9c0ff;
+    --ok: #3fb565; --ok-bg: #1e3426; --ok-text: #86d6a0;
+    --warn-line: #8a6d2b; --warn-bg: #2e2716; --warn-text: #e8c777;
+    --err-line: #8a3a33; --err-bg: #3a1f1d; --err-text: #ffaaa2;
+    --tag: #33353a; --tag-text: #c2c2c2;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px; line-height: 1.5; color: var(--text); background: var(--bg);
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* header and banners */
+.top { display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+.top .brand { font-weight: 700; font-size: 15px; }
+.top .proj { color: var(--muted); }
+.top .ver { color: var(--faint); font-size: 12px; margin-left: -6px; }
+.top .status { margin-left: auto; display: flex; align-items: center; gap: 7px; color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.on { background: var(--ok); }
+.dot.off { background: #d99a1e; }
+.banner { padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.banner.lost { background: var(--err-bg); color: var(--err-text); border-color: var(--err-line); }
+.banner.busy { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-line); }
+.banner.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok); }
+.banner.err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-line); }
+.banner.ok, .banner.err { display: flex; align-items: flex-start; gap: 10px; }
+.banner.ok > div, .banner.err > div { flex: 1; min-width: 200px; }
+.banner.ask { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--accent-bg); }
+.banner.ask > span { flex: 1; min-width: 200px; }
+.banner.ask .msg { margin: 0; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; font-size: 0.92em; background: var(--tag); padding: 1px 5px; border-radius: 4px; }
+
+/* three columns */
+.cols { flex: 1; display: flex; min-height: 0; }
+.nav { width: 230px; flex: none; border-right: 1px solid var(--line); padding: 10px; background: var(--side); overflow: auto; }
+.nav .h { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); margin: 14px 6px 4px; }
+.nav .h:first-child { margin-top: 4px; }
+.nav .it { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.nav .it:hover { background: var(--panel); }
+.nav .it.on { background: var(--accent-bg); font-weight: 600; }
+.nav .it .t { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nav .it .n { color: var(--faint); font-weight: 400; white-space: nowrap; flex: none; font-size: 12px; }
+.nav .find { margin-bottom: 8px; }
+.nav .it .id { margin-left: 0; flex: none; }
+.filters { margin: 0 0 16px; display: flex; gap: 6px; flex-wrap: wrap; }
+.btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-text); }
+.words-list dt { font-weight: 600; margin-top: 14px; }
+.words-list dd { margin: 2px 0 0; }
+.nav .none { color: var(--faint); padding: 4px 8px; font-size: 13px; }
+
+.doc { flex: 1; min-width: 0; overflow: auto; padding: 22px 30px 40px; }
+.doc .inner { max-width: 760px; }
+h1 { font-family: var(--serif); font-size: 25px; font-weight: 600; line-height: 1.25; margin: 0 0 4px; }
+.kicker { font-size: 12px; color: var(--faint); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.sub { color: var(--muted); margin-bottom: 16px; }
+.doc h2.part { font-family: var(--serif); font-size: 18px; font-weight: 600; margin: 24px 0 6px; }
+.doc p { margin: 0 0 8px; }
+.doc ul, .doc ol { margin: 4px 0 8px; padding-left: 22px; }
+.doc h4 { font-size: 14px; margin: 10px 0 4px; }
+.doc h5 { font-size: 13px; margin: 8px 0 4px; color: var(--muted); }
+.group { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); margin: 22px 0 8px; }
+.empty { color: var(--muted); font-style: italic; }
+
+.note { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+.note.warn { border-color: var(--warn-line); background: var(--warn-bg); }
+.note.ok { border-color: var(--ok); background: var(--ok-bg); }
+.note.err { border-color: var(--err-line); background: var(--err-bg); color: var(--err-text); }
+.note ul { margin: 6px 0 2px; }
+.note .row { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; }
+
+.req { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.req.new { border-left: 4px solid var(--accent); }
+.req.okd { border-left: 4px solid var(--ok); }
+.req.draft { border-left: 4px dashed var(--faint); }
+.req.agreed { border-left: 4px solid var(--ok); opacity: .82; }
+.req h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; line-height: 1.35; }
+.req h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 4px; }
+.req .body { color: var(--text); }
+.req .meta { color: var(--faint); font-size: 12px; margin: -2px 0 6px; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 9px; background: var(--tag); color: var(--tag-text); margin-left: 6px; font-weight: 500; white-space: nowrap; vertical-align: 1px; }
+.tag.new { background: var(--accent-bg); color: var(--accent-text); }
+.tag.ok { background: var(--ok-bg); color: var(--ok-text); }
+.tag.rec { background: var(--warn-bg); color: var(--warn-text); }
+.id { color: var(--faint); font-size: 11px; font-weight: 400; margin-left: 6px; white-space: nowrap; }
+.acts { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.btn { border: 1px solid var(--line2); background: var(--card); border-radius: 6px; padding: 4px 11px; font-size: 13px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--faint); }
+.btn.pri { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn.blue { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+a.btn { color: inherit; text-decoration: none; display: inline-block; }
+.link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: inherit; }
+.link:disabled { color: var(--faint); cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+textarea, input[type=text], select { width: 100%; border: 1px solid var(--line2); border-radius: 6px; padding: 7px 9px; background: var(--card); }
+textarea { resize: vertical; min-height: 64px; display: block; }
+.box { margin-top: 10px; }
+.box .acts { margin-top: 6px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+.msg { font-size: 13px; margin-top: 6px; }
+.msg.ok { color: var(--ok-text); }
+.msg.err { color: var(--err-text); }
+.msg.info { color: var(--muted); }
+
+/* question options */
+.opt { display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: var(--card); }
+.opt:hover { border-color: var(--faint); }
+.opt.on { border-color: var(--accent); background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt.off { cursor: default; opacity: .6; }
+.opt.off:hover { border-color: var(--line); }
+textarea[readonly] { opacity: .6; cursor: default; }
+.opt .k { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line2); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; background: var(--bg); }
+.opt.on .k { background: var(--accent); color: #fff; border-color: var(--accent); }
+.opt .ot { min-width: 0; }
+.opt .on-name { font-weight: 600; }
+.opt .ot p:last-child { margin-bottom: 0; }
+.recblock { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.recblock p:last-child { margin-bottom: 0; }
+
+/* feature footer */
+.foot .openq { margin: 4px 0 0; padding-left: 18px; }
+.foot { border-top: 1px solid var(--line); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--panel); flex-wrap: wrap; }
+.foot .left { color: var(--muted); min-width: 0; flex: 1 1 320px; }
+.foot .why { color: var(--warn-text); font-size: 13px; margin-top: 2px; }
+.foot .right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.foot input[type=text] { width: 220px; }
+.foot .who { font-size: 12px; color: var(--faint); margin-top: 2px; }
+
+/* chat */
+.chat { width: 320px; flex: none; border-left: 1px solid var(--line); display: flex; flex-direction: column; background: var(--side); min-height: 0; }
+.chat .ttl { padding: 10px 12px; border-bottom: 1px solid var(--line); font-weight: 600; }
+.chat .ttl .sub2 { font-weight: 400; color: var(--muted); }
+.msgs { flex: 1; overflow: auto; padding: 4px 0 8px; min-height: 80px; }
+.m { margin: 8px 12px; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+.m p { margin: 0 0 6px; }
+.m p:last-child { margin-bottom: 0; }
+.m.u { background: var(--accent-bg); margin-left: 36px; }
+.m.a { background: var(--card); border: 1px solid var(--line); margin-right: 24px; }
+.m.n { background: var(--card); border: 1px dashed var(--line2); }
+.m .who { font-size: 11px; color: var(--faint); margin-bottom: 2px; }
+.chat .sect { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--faint); margin: 12px 12px 0; }
+.chat .nothing { color: var(--faint); margin: 12px; font-size: 13px; }
+.compose { border-top: 1px solid var(--line); padding: 10px; }
+.compose label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.compose select { margin-bottom: 8px; }
+.compose .acts { justify-content: flex-end; }
+.working { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.top .status.busy { color: var(--accent); font-weight: 600; }
+.top .btn[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+.toc ul { list-style: none; padding: 0; margin: 12px 0 8px; columns: 2; column-gap: 24px; }
+.toc li { margin: 0 0 6px; break-inside: avoid; }
+@media (max-width: 900px) { .toc ul { columns: 1; } }
+.spin { width: 12px; height: 12px; border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.terms { border-top: 1px solid var(--line); padding: 8px 12px 10px; max-height: 40%; overflow: auto; }
+.term { font-size: 13px; margin: 6px 0 10px; }
+.term .today { color: var(--muted); }
+.foot .words { margin: 8px 0 0; max-height: 30vh; overflow: auto; }
+.foot .words label { display: flex; gap: 8px; align-items: baseline; margin: 4px 0; font-size: 13px; }
+.foot .words input { width: auto; flex: none; }
+.avoid, .today { color: var(--muted); }
+.term .avoid { color: var(--muted); }
+
+@media (max-width: 900px) {
+  #app { height: auto; min-height: 100vh; }
+  .cols { flex-direction: column; }
+  .nav, .chat { width: auto; border: 0; border-bottom: 1px solid var(--line); }
+  .doc { overflow: visible; padding: 18px 16px 30px; }
+  .msgs { max-height: 50vh; }
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="doc"><p class="empty">Opening the spec…</p></div></div>
+<script>
+(function () {
+  'use strict';
+
+  const TOKEN = '__LS_TOKEN__';
+  const POLL_MS = 1000;
+  const HEADERS = { 'x-ls-token': TOKEN };
+  const app = document.getElementById('app');
+
+  // ---- what the page knows ----
+  let M = null;            // the last /model
+  let lastText = '';       // its JSON text: re-render only when it changes
+  let conn = 'ok';         // ok | lost | restarted | broken
+  let titles = {};         // id -> title, for wikilinks
+  let newsAt = Date.now(); // when the model last changed, or this page last sent
+  let thawTimer = null;    // re-renders when the read-only hold runs out
+  const ui = {
+    expanded: new Set(),   // requirement ids shown in full
+    changing: new Set(),   // requirement ids with the "Change wording" box open
+    msg: {},               // inline messages by key: { kind, text }
+    pending: null,         // { area, action: approve|official|rename, stage: name|confirm }
+    result: {},            // area -> the last "make official" result
+    running: null,         // area being made official from this page
+    sending: new Set(),    // keys of requests in flight
+    sentSeq: 0,            // seq of this page's last live send
+    handing: false,        // a send to Claude is on its way to the server
+    publishSeq: 0,         // seq of this page's last "Commit and push"
+    pullClosed: '',        // the finished "Get latest" (startedAt|finishedAt) whose banner was closed or has faded
+    pullFading: '',        // the finished "Get latest" whose good news is already timed to fade
+    checkingNow: false,    // "Check now" in flight
+    help: { text: null, error: '', loading: false }, // the guide, fetched once
+    flash: null,           // { q, title, area } after an answer is saved
+    unticked: new Set(),   // words not to agree along with "make official"
+    find: '',              // what is typed in the find box
+    glossaryFilter: '',    // ...and in the glossary's filter
+    chatTarget: {},        // chat context key -> item id
+    lastView: '',
+    lastMsgCount: -1,
+  };
+
+  // ---- typed text, kept in localStorage per item ----
+  let store = { drafts: {}, sent: {} };
+  let storeKey = null;
+  function loadStore(project) {
+    storeKey = 'living-spec:' + project;
+    try {
+      const v = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (v && typeof v === 'object') {
+        store.drafts = v.drafts && typeof v.drafts === 'object' ? v.drafts : {};
+        store.sent = v.sent && typeof v.sent === 'object' ? v.sent : {};
+      }
+    } catch (e) { /* no storage: typed text lives only in this tab */ }
+    // A "Change wording" box left with text in it opens again with its text.
+    for (const k of Object.keys(store.drafts)) if (k.indexOf('change:') === 0 && store.drafts[k]) ui.changing.add(k.slice(7));
+  }
+  function saveStore() {
+    if (!storeKey) return;
+    try { localStorage.setItem(storeKey, JSON.stringify(store)); } catch (e) { /* full or blocked */ }
+  }
+  const draft = (k) => (typeof store.drafts[k] === 'string' ? store.drafts[k] : '');
+  function setDraft(k, v) {
+    if (v) store.drafts[k] = v; else delete store.drafts[k];
+    saveStore();
+  }
+  // What the product owner sent to a live Claude, shown until Claude's thread carries it.
+  function addSent(item, text) {
+    const list = Array.isArray(store.sent[item]) ? store.sent[item] : [];
+    list.push({ text, at: new Date().toISOString() });
+    store.sent[item] = list.slice(-50);
+    saveStore();
+  }
+
+  // ---- small helpers ----
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  const dis = (b) => (b ? ' disabled' : '');
+  const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  const quote = (s) => '“' + s + '”';
+  const upperFirst = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+  // Links to developer records show as plain words, never as their ids.
+  function productText(text) {
+    return String(text || '').replace(/\[\[\s*((?:DEC|CON)-\d+)\s*(?:\|([^\]]*))?\]\]/g, function (_m, id, label) {
+      if (label && label.trim()) return label.trim();
+      return id.indexOf('DEC') === 0 ? 'a technical decision' : 'a technical constraint';
+    });
+  }
+  function md(text) {
+    const t = productText(text);
+    if (!t.trim()) return '';
+    if (window.lsMarkdown) return window.lsMarkdown.render(t, titles);
+    return t.split(/\n\s*\n/).map((p) => '<p>' + esc(p) + '</p>').join('');
+  }
+  function mdInline(text) {
+    return md(text).replace(/^<p>([\s\S]*)<\/p>$/, '$1');
+  }
+
+  // A body split on its "## " (or "# ") lines: [{ name, text }]; the part before the first heading has name ''.
+  function splitSections(body) {
+    const lines = String(body || '').replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let cur = { name: '', lines: [] };
+    for (const line of lines) {
+      const m = /^#{1,2}\s+(.*)$/.exec(line);
+      if (m) { out.push(cur); cur = { name: m[1].trim(), lines: [] }; } else cur.lines.push(line);
+    }
+    out.push(cur);
+    return out.map((s) => ({ name: s.name, text: s.lines.join('\n').trim() }))
+      .filter((s) => (s.text || s.name) && !/^proposal notes$/i.test(s.name));
+  }
+  function sectionsHtml(list) {
+    return list.map((s) => (s.name ? '<h3>' + esc(s.name) + '</h3>' : '') + md(s.text)).join('');
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+    const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(d);
+    if (isNaN(date)) return '';
+    return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function fmtWhen(at) {
+    const d = new Date(at);
+    if (!at || isNaN(d)) return '';
+    const today = new Date();
+    if (d.toDateString() === today.toDateString()) return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // Errors stay until the next try; good news fades after a while, so it never goes stale.
+  function setMsg(key, kind, text) {
+    if (!text) { delete ui.msg[key]; return; }
+    const m = { kind, text };
+    ui.msg[key] = m;
+    if (kind !== 'err') setTimeout(() => { if (ui.msg[key] === m) { delete ui.msg[key]; render(); } }, 12000);
+  }
+  function msgHtml(key) {
+    const m = ui.msg[key];
+    return m ? '<div class="msg ' + m.kind + '" role="status">' + esc(m.text) + '</div>' : '';
+  }
+
+  // ---- the model ----
+  const features = () => (M ? M.spec.features : []);
+  const featureByArea = (a) => features().find((f) => f.area === a);
+  const workspaces = () => (M && Array.isArray(M.spec.featureWorkspaces) ? M.spec.featureWorkspaces : []);
+  const workspaceById = (id) => workspaces().find((f) => f.id === id);
+  const questionById = (id) => M.spec.questions.find((q) => q.id === id);
+  function liveRound() {
+    const r = M && M.state && M.state.round;
+    return r && Array.isArray(r.questions) && r.questions.length ? r : null;
+  }
+  const listening = () => !!(M && M.listening);
+  // "working" older than 10 minutes counts as waiting: a session stopped mid-turn must not keep Send off for good.
+  const WORKING_FRESH_MS = 10 * 60 * 1000;
+  const working = () => {
+    const a = listening() && M.state && M.state.agent;
+    if (!a || a.status !== 'working') return false;
+    const since = Date.parse(a.since);
+    return Number.isFinite(since) && Date.now() - since <= WORKING_FRESH_MS;
+  };
+  // Claude has something of the owner's to deal with: a send (or an action) not yet handled, or a turn under way.
+  // ui.sentSeq covers the moment between this page's send and the next poll.
+  const handledSeq = () => Number(M && M.state && M.state.agent && M.state.agent.handled) || 0;
+  const processing = () => listening() && (working() || (Number(M.pending) || 0) > 0 || ui.sentSeq > handledSeq());
+  const processingText = () => (working() ? 'Claude is working on it…' : 'Claude has your message…');
+  const busy = () => !!(M && M.busy) || !!ui.running;
+  // Writes are off while a feature is made official, and while the server cannot be reached.
+  const locked = () => busy() || conn !== 'ok';
+  const unapproved = (f) => f.proposals.filter((p) => !p.approver).length;
+  // A request this page has sent and not had back yet: its button stays off, so a double click sends once.
+  const inFlight = (k) => ui.sending.has(k);
+  // While Claude deals with what the owner sent, the page is read-only: reading and moving around stay on, nothing else.
+  // Like "working", this lets go after 10 minutes with no news, so a turn that was stopped cannot lock the page for good.
+  const READ_ACTS = new Set(['go', 'help-jump', 'expand', 'find', 'glossary-filter']);
+  const claudeHolds = () => ui.handing || (processing() && Date.now() - newsAt <= WORKING_FRESH_MS);
+  // A "Get latest" under way holds the page for as long as it runs: the page server ends it, so there is no release.
+  const frozen = () => claudeHolds() || pulling();
+  function freeze() {
+    for (const el of app.querySelectorAll('[data-act], textarea, input, select')) {
+      if (READ_ACTS.has(el.dataset.act)) continue;
+      if (el.matches('button, select')) el.disabled = true;
+      else if (el.matches('textarea, input')) { el.readOnly = true; el.setAttribute('aria-readonly', 'true'); }
+      else { el.setAttribute('aria-disabled', 'true'); el.classList.add('off'); el.tabIndex = -1; }
+    }
+  }
+
+  function onModel() {
+    if (!storeKey) loadStore(M.project || 'spec');
+    document.title = (M.project ? M.project + ' · ' : '') + 'Living spec';
+    const t = {};
+    for (const f of M.spec.features) for (const p of f.proposals.concat(f.agreed)) if (p.title) t[p.id] = p.title;
+    for (const q of M.spec.questions) if (q.title) t[q.id] = q.title;
+    for (const d of M.spec.done) if (d.title) t[d.id] = d.title;
+    titles = t;
+    // Good news from a finished "Get latest" fades after a while, like other good news.
+    const p = M.pull;
+    if (p && !p.running && p.result === 'done' && ui.pullFading !== pullKey(p)) {
+      const key = pullKey(p);
+      ui.pullFading = key;
+      setTimeout(() => { ui.pullClosed = key; render(); }, 12000);
+    }
+  }
+
+  // ---- what is selected (kept in the address, so Back works) ----
+  function parseHash() {
+    let h = '';
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return null; }
+    if (h.indexOf('q=') === 0) return { kind: 'q', id: h.slice(2) };
+    if (h.indexOf('f=') === 0) return { kind: 'f', id: h.slice(2) };
+    if (h.indexOf('r=') === 0) return { kind: 'r', id: h.slice(2) };
+    if (h.indexOf('feature/') === 0) return { kind: 'feature', id: h.slice(8) };
+    if (h === 'reqs') return { kind: 'reqs', id: '' };
+    if (h === 'reqs=built' || h === 'reqs=notbuilt') return { kind: 'reqs', id: h.slice(5) };
+    if (h === 'glossary') return { kind: 'glossary' };
+    if (h === 'round') return { kind: 'round' };
+    if (h === 'done') return { kind: 'done' };
+    if (h === 'help') return { kind: 'help' };
+    return null;
+  }
+  function hashOf(sel) {
+    if (sel.kind === 'q') return '#q=' + encodeURIComponent(sel.id);
+    if (sel.kind === 'f') return '#f=' + encodeURIComponent(sel.id);
+    if (sel.kind === 'r') return '#r=' + encodeURIComponent(sel.id);
+    if (sel.kind === 'feature') return '#feature/' + encodeURIComponent(sel.id);
+    if (sel.kind === 'reqs' && sel.id) return '#reqs=' + sel.id;
+    return '#' + sel.kind;
+  }
+  function validSel(s) {
+    if (!s) return false;
+    if (s.kind === 'q') return !!questionById(s.id) || !!(ui.flash && ui.flash.q === s.id);
+    if (s.kind === 'f') return !!featureByArea(s.id);
+    if (s.kind === 'feature') return !!workspaceById(s.id);
+    if (s.kind === 'round') return !!liveRound();
+    // Any id may be looked up: one that does not exist says so.
+    return ['done', 'help', 'r', 'reqs', 'glossary'].indexOf(s.kind) >= 0;
+  }
+  // The feature with the most requirements waiting, else the first question, else whatever there is.
+  function defaultSel() {
+    const waiting = features().filter((f) => unapproved(f) > 0).sort((a, b) => unapproved(b) - unapproved(a));
+    if (waiting.length) return { kind: 'f', id: waiting[0].area };
+    if (M.spec.questions.length) return { kind: 'q', id: M.spec.questions[0].id };
+    if (liveRound()) return { kind: 'round' };
+    if (features().length) return { kind: 'f', id: features()[0].area };
+    if (workspaces().length) return { kind: 'feature', id: workspaces()[0].id };
+    return { kind: 'done' };
+  }
+  function currentSel() {
+    const s = parseHash();
+    if (validSel(s)) return s;
+    const d = defaultSel();
+    // Pin the choice, so the page does not jump when counts change.
+    try { history.replaceState(null, '', hashOf(d)); } catch (e) { /* ignore */ }
+    return d;
+  }
+  const viewKey = (s) => s.kind + ':' + (s.id == null ? '' : s.id);
+
+  // ---- talking to the server ----
+  function friendly(r) {
+    const e = String((r && r.error) || '');
+    if (/^pick a requirement$/i.test(e)) return 'Pick a requirement to leave a note on.';
+    if (/^Claude is not here$/i.test(e)) return 'Claude isn’t here, so this can’t be sent now. Your text is kept.';
+    if (r && r.status === 500) return 'Something went wrong on the page server. Your text is kept. Ask the developer to look at it.';
+    return upperFirst(e) || 'That did not work. Your text is kept.';
+  }
+  function setConn(next) {
+    if (conn === next) return false;
+    conn = next;
+    return true;
+  }
+  async function api(method, path, body) {
+    const opts = { method, headers: Object.assign({}, HEADERS), cache: 'no-store' };
+    if (body !== undefined) { opts.headers['content-type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    let res;
+    try { res = await fetch(path, opts); } catch (e) {
+      if (setConn('lost')) render();
+      return { ok: false, network: true, error: 'Lost the connection to the page server. Your typed text is kept.' };
+    }
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* not JSON */ }
+    if (res.status === 403 && data && /token/.test(String(data.error))) {
+      if (setConn('restarted')) render();
+      return { ok: false, error: 'The page server was started again. Your typed text is kept.' };
+    }
+    if (setConn('ok')) render();
+    if (!res.ok) return { ok: false, status: res.status, error: (data && data.error) || '', data: data || {} };
+    return { ok: true, data: data || {} };
+  }
+
+  let polling = false;
+  let pollAgain = false;
+  let pollTimer = null;
+  async function poll() {
+    if (polling) { pollAgain = true; return; }
+    polling = true;
+    clearTimeout(pollTimer);
+    let changed = false;
+    try {
+      const res = await fetch('/model', { headers: HEADERS, cache: 'no-store' });
+      if (res.status === 403) {
+        changed = setConn('restarted');
+      } else if (!res.ok) {
+        changed = setConn('broken');
+      } else {
+        const text = await res.text();
+        changed = setConn('ok');
+        if (text !== lastText) {
+          const next = JSON.parse(text);
+          // The server came back with other spec tools (after an update): this page is the old one.
+          if (M && M.version && next.version && next.version !== M.version) {
+            try { location.reload(); return; } catch (e) { /* carry on with the old page */ }
+          }
+          lastText = text;
+          M = next;
+          newsAt = Date.now();
+          onModel();
+          changed = true;
+        }
+      }
+    } catch (e) {
+      changed = setConn('lost') || changed;
+    } finally {
+      polling = false;
+      if (changed) render();
+      // A restarted server has a new key this page does not hold: asking again cannot work.
+      if (conn === 'restarted') return;
+      if (pollAgain) { pollAgain = false; poll(); } else pollTimer = setTimeout(poll, conn === 'ok' ? POLL_MS : POLL_MS * 3);
+    }
+  }
+  const pollNow = () => poll();
+
+  // ---- rendering ----
+  function headerHtml() {
+    const on = processing();
+    const status = on ? '<span class="spin"></span>' + esc(processingText())
+      : listening() ? '<span class="dot on"></span>Claude is listening'
+        : '<span class="dot off"></span>Claude isn’t here. Notes will be picked up next time';
+    return '<header class="top"><span class="brand">Living spec</span>' + versionHtml() + '<span class="proj">' + esc(M.project || '') + '</span>'
+      + '<span class="status' + (on ? ' busy' : '') + '" role="status">' + status + '</span>'
+      + pullButtonHtml()
+      + publishButtonHtml()
+      + '<button class="btn" data-act="go" data-hash="#help" data-k="help"' + (currentSel().kind === 'help' ? ' aria-current="page"' : '') + '>Help</button></header>';
+  }
+  // The installed plugin's version once the check has read it; until then (or if it can't), the
+  // version of this project's spec tools.
+  function versionHtml() {
+    const p = U().plugin;
+    const v = p.installed || (M && M.version);
+    if (!v) return '';
+    const title = p.installed ? 'The living-spec plugin on this computer' : 'This project’s spec tools';
+    return '<span class="ver" title="' + esc(title) + '">' + esc(v) + '</span>';
+  }
+  // Spec changes not in git yet, or commits not pushed yet: "Commit and push" asks Claude to do both.
+  const changeCount = () => { const c = M && M.changes; return c ? (Number(c.files) || 0) + (Number(c.ahead) || 0) : 0; };
+  const publishing = () => listening() && ui.publishSeq > handledSeq();
+  function publishButtonHtml() {
+    if (!changeCount() && !publishing()) return '';
+    const off = !listening() || locked() || inFlight('publish') || publishing() || newCount() > 0;
+    const title = !listening() ? 'Claude isn’t here to do this now'
+      : publishing() ? 'Claude is committing and pushing'
+        : newCount() > 0 ? 'Get the latest first' : 'Ask Claude to commit the spec changes and push them';
+    return '<button class="btn" data-act="publish" data-k="publish" title="' + esc(title) + '"' + dis(off) + '>'
+      + (publishing() ? 'Committing…' : 'Commit and push') + '</button>';
+  }
+  function publishBannerHtml() {
+    if (ui.pending && ui.pending.action === 'publish') {
+      const c = M.changes || {};
+      const to = c.branch && c.branch !== 'HEAD' ? ' to ' + c.branch : '';
+      const what = c.files
+        ? 'Claude will commit the spec changes (' + plural(c.files, 'file') + ') and push them' + to + '.'
+        : 'Claude will push ' + plural(Number(c.ahead) || 0, 'commit') + to + '.';
+      return '<div class="banner ask"><span><b>' + esc(what) + ' Continue?</b>' + msgHtml('publish') + '</span>'
+        + '<button class="btn pri" data-act="publish-go" data-k="publish-go"' + dis(!changeCount() || !listening() || locked() || inFlight('publish') || newCount() > 0) + '>Yes, commit and push</button>'
+        + '<button class="btn" data-act="pending-cancel" data-k="pending-cancel">Cancel</button></div>';
+    }
+    if (!ui.msg.publish) return '';
+    return '<div class="banner ask"><span>' + msgHtml('publish') + '</span><button class="link" data-act="publish-close" data-k="publish-close">Close</button></div>';
+  }
+  async function doPublish() {
+    if (inFlight('publish')) return;
+    setMsg('publish', null);
+    const r = await once('publish', () => api('POST', '/publish', {}));
+    if (!r) return;
+    ui.pending = null;
+    if (r.ok) {
+      const seq = Number(r.data.seq) || 0;
+      if (seq > ui.sentSeq) ui.sentSeq = seq;
+      ui.publishSeq = seq;
+      setMsg('publish', 'ok', 'Sent to Claude. Claude says in the chat when it is done.');
+    } else if (r.network) setMsg('publish', 'err', r.error);
+    else setMsg('publish', 'err', /^Claude is not here$/i.test(r.error) ? 'Claude isn’t here, so nothing was sent.' : friendly(r));
+    render();
+    pollNow();
+  }
+
+  // ---- is everything up to date? (the server checks; see spec/tools/ui-updates.js) ----
+  const U = () => (M && M.updates) || { spec: {}, plugin: {}, checking: false };
+  // What the shared copy has and this one does not: spec changes (behindCount), and all of it
+  // (newCount: other people's work too). Any of it blocks a push, so "Get latest" offers it all.
+  const behindCount = () => Number(U().spec.behind) || 0;
+  const newCount = () => Number(U().spec.behindAll) || 0;
+  // "Get latest" is done by the page server itself (spec/tools/ui-pull.js); M.pull is how far it has got.
+  const pulling = () => !!(M && M.pull && M.pull.running);
+  const pullKey = (p) => String(p.startedAt) + '|' + String(p.finishedAt);
+  // -1, 0 or 1 for two x.y.z versions; null when either is not x.y.z (the same rule as ui-updates.js).
+  function compareVersions(a, b) {
+    const parse = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(v == null ? '' : v).trim()); return m ? m.slice(1).map(Number) : null; };
+    const x = parse(a);
+    const y = parse(b);
+    if (!x || !y) return null;
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+    return 0;
+  }
+  function pullButtonHtml() {
+    if (!newCount() && !pulling()) return '';
+    const off = locked() || inFlight('pull') || pulling();
+    const title = pulling() ? 'Getting the latest' : 'Bring in the changes others have shared';
+    return '<button class="btn" data-act="pull" data-k="pull" title="' + esc(title) + '"' + dis(off) + '>'
+      + (pulling() ? 'Getting…' : 'Get latest') + '</button>';
+  }
+  const STEP_MARK = { done: '✓', doing: '◌', todo: '·', skipped: '–', failed: '!' };
+  const divs = (lines) => lines.map((l) => '<div>' + esc(l) + '</div>').join('');
+  // The run under way: one line per step.
+  function pullRunningHtml(p) {
+    const lines = (Array.isArray(p.steps) ? p.steps : []).map((s) => (STEP_MARK[s.state] || '·') + ' ' + s.text);
+    return '<div class="banner busy" role="status"><div><b>' + esc('Getting the latest' + (p.branch ? ' from ' + p.branch : '')) + '</b></div>'
+      + divs(lines) + '<div>You can read, but nothing can be changed until this is done.</div></div>';
+  }
+  // The outcome of the last run, shown until Close. Good news fades (see onModel).
+  function pullOutcomeHtml(p) {
+    let cls = 'err';
+    let lines;
+    if (p.result === 'done') { cls = 'ok'; lines = [p.message || 'You have the latest.']; }
+    else if (p.result === 'conflict') {
+      lines = ['✕ Getting the latest failed. Nothing was changed.',
+        p.kind === 'saved' ? 'Changes you have saved but not shared clash with the shared copy in:' : 'Changes you have not saved clash with the shared copy in:']
+        .concat(Array.isArray(p.files) ? p.files : [],
+          ['Your changes are safe. The developer needs to look at it.']);
+    } else if (p.result === 'failed') {
+      lines = ['✕ Getting the latest failed.'].concat(p.message ? [p.message] : []);
+    } else if (p.result === 'stuck') {
+      lines = ['✕ Getting the latest stopped half-way.'].concat(p.message ? [p.message] : []);
+    } else return '';
+    return '<div class="banner ' + cls + '" role="' + (cls === 'err' ? 'alert' : 'status') + '"><div>' + divs(lines) + '</div>'
+      + '<button class="link" data-act="pull-close" data-k="pull-close">Close</button></div>';
+  }
+  function pullBannerHtml() {
+    const p = M && M.pull;
+    let run = '';
+    if (p && p.running) run = pullRunningHtml(p);
+    else if (p && ui.pullClosed !== pullKey(p)) run = pullOutcomeHtml(p);
+    if (ui.pending && ui.pending.action === 'pull') {
+      const sp = U().spec;
+      const on = sp.branch ? ', on ' + sp.branch : '';
+      const what = behindCount()
+        ? 'The shared copy has ' + plural(behindCount(), 'spec change') + (newCount() > behindCount() ? ' (and other work)' : '') + ' you don’t have' + on + '. Get them?'
+        : 'The shared copy has newer work you don’t have' + on + ', though no spec changes. Get it, so yours can be shared?';
+      return run + '<div class="banner ask"><span><b>' + esc(what) + '</b>' + msgHtml('pull') + '</span>'
+        + '<button class="btn pri" data-act="pull-go" data-k="pull-go"' + dis(!newCount() || locked() || inFlight('pull') || pulling()) + '>Yes, get latest</button>'
+        + '<button class="btn" data-act="pending-cancel" data-k="pending-cancel">Cancel</button></div>';
+    }
+    if (!ui.msg.pull) return run;
+    return run + '<div class="banner ask"><span>' + msgHtml('pull') + '</span><button class="link" data-act="pull-close" data-k="pull-close">Close</button></div>';
+  }
+  // The page server runs it from here: 202 means it has started, and M.pull (polled) shows the rest.
+  async function doPull() {
+    if (inFlight('pull')) return;
+    setMsg('pull', null);
+    const r = await once('pull', () => api('POST', '/pull', {}));
+    if (!r) return;
+    ui.pending = null;
+    if (!r.ok) setMsg('pull', 'err', r.error || 'Getting the latest did not start.');
+    render();
+    pollNow();
+  }
+  // A newer plugin, or spec tools that differ from the plugin: a notice with "Update now", closed per versions.
+  const NOTICE_KEY = 'ls-update-notice';
+  const UPDATED_KEY = 'ls-updated';
+  const noticeKey = () => { const p = U().plugin; return [p.installed, p.latest, p.tooling].join('|'); };
+  function noticeLines() {
+    const p = U().plugin;
+    const out = [];
+    if (compareVersions(p.installed, p.latest) === -1) {
+      out.push('A newer living-spec is out (' + p.latest + '; this computer has ' + p.installed + ').');
+    }
+    // Older tools: the update brings them up. Newer tools (someone updated the project with a newer
+    // plugin): the plugin on this computer is what needs updating.
+    const tools = compareVersions(p.tooling, p.installed);
+    if (tools === -1) {
+      out.push('This project’s spec tools are ' + p.tooling + ', older than the living-spec on this computer (' + p.installed + ').');
+    } else if (tools === 1 && !out.length) {
+      out.push('This project’s spec tools are ' + p.tooling + ', newer than the living-spec on this computer (' + p.installed + ').');
+    }
+    return out;
+  }
+  function noticeClosed() {
+    try { return localStorage.getItem(NOTICE_KEY) === noticeKey(); } catch (e) { return false; }
+  }
+  function updateNoticeHtml() {
+    const lines = noticeLines();
+    const going = inFlight('update');
+    const open = going || (lines.length && !noticeClosed());
+    if (!open) {
+      // What the last update came to, after the notice itself is gone.
+      if (!ui.msg.update) return '';
+      return '<div class="banner ask"><span>' + msgHtml('update') + '</span><button class="link" data-act="update-close" data-k="update-close">Close</button></div>';
+    }
+    return '<div class="banner ask" role="status"><span>' + lines.map(esc).join('<br>') + msgHtml('update') + '</span>'
+      + '<button class="btn pri" data-act="update-now" data-k="update-now"' + dis(going || locked()) + '>' + (going ? 'Updating…' : 'Update now') + '</button>'
+      + '<button class="link" data-act="notice-close" data-k="notice-close"' + dis(going) + '>Close</button></div>';
+  }
+  function closeNotice() {
+    try { localStorage.setItem(NOTICE_KEY, noticeKey()); } catch (e) { /* blocked: it shows again next time */ }
+    setMsg('update', null);
+    render();
+  }
+  // Update now: the page server updates living-spec on this computer and the project's spec tools.
+  async function doUpdate() {
+    if (inFlight('update')) return;
+    setMsg('update', null);
+    const r = await once('update', () => api('POST', '/update', {}));
+    if (!r) return;
+    if (!r.ok) setMsg('update', 'err', r.network ? r.error : (upperFirst(r.error) || 'The update did not work. Ask your developer to look at it.'));
+    else if (r.data.result === 'behind') {
+      setMsg('update', 'err', 'The shared copy has changes this copy does not have yet. Click Get latest, then update again.');
+    } else if (r.data.result === 'current') setMsg('update', 'ok', 'Everything is already up to date.');
+    else {
+      const text = 'Updated to living-spec ' + r.data.installed + '.'
+        + (r.data.toolsUpdated ? ' The project’s spec tools changed with it: Commit and push shares them.' : '')
+        + (r.data.pluginUpdated && r.data.claudeHere ? ' Claude uses the new version once Claude Code is started again.' : '');
+      // The page opens again when the server comes back with the new tools: the message is kept for then.
+      if (r.data.restart) { try { sessionStorage.setItem(UPDATED_KEY, text); } catch (e) { /* shown now only */ } }
+      setMsg('update', 'ok', text + (r.data.restart ? ' The page opens again in a moment.' : ''));
+    }
+    render();
+    pollNow();
+  }
+  function showUpdated() {
+    try {
+      const text = sessionStorage.getItem(UPDATED_KEY);
+      if (!text) return;
+      sessionStorage.removeItem(UPDATED_KEY);
+      setMsg('update', 'ok', text);
+    } catch (e) { /* nothing kept */ }
+  }
+  // The "Up to date?" line at the top of Help.
+  function upToDateHtml() {
+    const u = U();
+    const sp = u.spec;
+    const p = u.plugin;
+    const at = sp.checkedAt || p.checkedAt;
+    let text;
+    if (!at) text = 'Not checked yet.';
+    else {
+      const spec = sp.error ? sp.error : behindCount() ? plural(behindCount(), 'spec change') + ' to get'
+        : newCount() ? 'spec up to date, other work to get' : 'spec up to date';
+      let plugin;
+      if (p.error) plugin = p.error;
+      else if (compareVersions(p.installed, p.latest) === -1) plugin = 'plugin ' + p.installed + ' (' + p.latest + ' is out)';
+      else plugin = 'plugin ' + p.installed + ' (latest)';
+      text = 'Checked at ' + fmtWhen(at) + ': ' + spec + ' · ' + plugin;
+    }
+    const checking = u.checking || ui.checkingNow;
+    return '<p class="sub"><b>Up to date?</b> ' + esc(text) + ' '
+      + '<button class="link" data-act="check-now" data-k="check-now"' + dis(checking) + '>' + (checking ? 'Checking…' : 'Check now') + '</button></p>';
+  }
+  async function checkNow() {
+    if (ui.checkingNow) return;
+    ui.checkingNow = true;
+    render();
+    const r = await api('POST', '/check', {});
+    ui.checkingNow = false;
+    if (r.ok && r.data && r.data.updates && M) M.updates = r.data.updates;
+    render();
+  }
+
+  function bannersHtml() {
+    let h = pullBannerHtml() + publishBannerHtml() + updateNoticeHtml();
+    if (conn === 'lost') {
+      h += '<div class="banner lost" role="alert">Lost the connection to the page server. Your typed text is kept. Run <code>node spec/tools/ui.js</code> to start it again.</div>';
+    } else if (conn === 'restarted') {
+      h += '<div class="banner lost" role="alert">The page server was started again, so this page has to be opened again. Your typed text is kept. Run <code>node spec/tools/ui.js</code> to open it.</div>';
+    } else if (conn === 'broken') {
+      h += '<div class="banner lost" role="alert">The page server could not read the spec just now. Your typed text is kept. If this stays, ask the developer to look at it.</div>';
+    }
+    if (busy()) h += '<div class="banner busy" role="status">Making a feature official…</div>';
+    if (claudeHolds()) h += '<div class="banner busy" role="status">' + esc(processingText()) + ' You can read, but nothing can be changed until Claude is done.</div>';
+    return h;
+  }
+
+  function navItem(sel, cur, label, count) {
+    const on = viewKey(sel) === viewKey(cur);
+    return '<button class="it' + (on ? ' on' : '') + '" data-act="go" data-hash="' + esc(hashOf(sel)) + '" data-k="nav:' + esc(viewKey(sel)) + '"' + (on ? ' aria-current="page"' : '')
+      + ' title="' + esc(label) + '"><span class="t">' + esc(label) + '</span>' + (count ? '<span class="n">' + esc(count) + '</span>' : '') + '</button>';
+  }
+  function featureLabel(f) {
+    if (f.state === 'approved') return 'approved';
+    if (f.state === 'agreed') return 'agreed';
+    const n = unapproved(f);
+    if (n) return n + ' new';
+    if (f.blockers.length) return plural(f.blockers.length, 'question');
+    return '';
+  }
+  // ---- finding by id or title ----
+  const allRecords = () => (Array.isArray(M.spec.records) ? M.spec.records : []);
+  const recordById = (id) => allRecords().find((r) => r.id === id);
+  const findSel = (r) => ({ kind: r.workspace ? 'feature' : r.question ? 'q' : 'r', id: r.id });
+  // Exact id first ("REQ-009", "req 9", "dec9", or "9" for every type), then ids that start so, then titles.
+  function findRecords(query) {
+    const q = String(query).trim().toLowerCase();
+    if (!q) return [];
+    const m = /^([a-z]*)[\s-]*(\d+)$/.exec(q);
+    const compact = q.replace(/[\s-]+/g, '');
+    const rank = (r) => {
+      const id = String(r.id).toLowerCase();
+      const parts = id.split('-');
+      if (id === q) return 0;
+      if (m && (!m[1] || m[1] === parts[0]) && Number(m[2]) === Number(parts[1])) return 0;
+      if (compact && id.replace(/[\s-]+/g, '').indexOf(compact) === 0) return 1;
+      return String(r.title).toLowerCase().indexOf(q) >= 0 ? 2 : -1;
+    };
+    return allRecords().concat(M.spec.questions.map((x) => ({ id: x.id, title: x.title, question: true })), workspaces().map((x) => ({ id: x.id, title: x.title, workspace: true })))
+      .map((r) => ({ r, n: rank(r) })).filter((x) => x.n >= 0)
+      .sort((a, b) => a.n - b.n || String(a.r.id).localeCompare(String(b.r.id))).map((x) => x.r);
+  }
+  function findHtml(cur) {
+    const found = findRecords(ui.find);
+    if (!found.length) return '<div class="none">Nothing found</div>';
+    return found.map((r) => {
+      const sel = findSel(r);
+      const on = viewKey(sel) === viewKey(cur);
+      return '<button class="it' + (on ? ' on' : '') + '" data-act="go" data-hash="' + esc(hashOf(sel)) + '" data-k="find:' + esc(r.id) + '"' + (on ? ' aria-current="page"' : '')
+        + ' title="' + esc(r.title) + '"><span class="t">' + esc(r.title || 'Untitled') + '</span><span class="id">' + esc(r.id) + '</span></button>';
+    }).join('');
+  }
+
+  function navHtml(cur) {
+    let h = '<nav class="nav" id="nav" aria-label="Contents"><input type="text" class="find" data-act="find" data-k="find" autocomplete="off" placeholder="Find by id or title…" aria-label="Find by id or title" value="' + esc(ui.find) + '">';
+    if (ui.find.trim()) return h + '<div class="h">Found</div>' + findHtml(cur) + '</nav>';
+    h += '<div class="h">Waiting for you</div>';
+    const round = liveRound();
+    const qs = M.spec.questions;
+    if (round) {
+      const open = round.questions.filter((q) => q.status !== 'answered').length;
+      h += navItem({ kind: 'round' }, cur, 'Claude’s questions', open ? String(open) : '');
+    }
+    for (const q of qs) h += navItem({ kind: 'q', id: q.id }, cur, q.title || 'A question', '');
+    if (!round && !qs.length) h += '<div class="none">Nothing right now</div>';
+    h += '<div class="h">Features</div>';
+    for (const f of workspaces()) h += navItem({ kind: 'feature', id: f.id }, cur, f.title, f.blockers.length ? plural(f.blockers.length, 'question') : f.id);
+    if (!workspaces().length) h += '<div class="none">No named features yet</div>';
+    for (const e of M.spec.featureErrors || []) h += '<div class="msg err" role="alert">' + esc(e) + '</div>';
+    h += '<div class="h">Areas</div>';
+    for (const f of features()) h += navItem({ kind: 'f', id: f.area }, cur, f.name, featureLabel(f));
+    if (!features().length) h += '<div class="none">No areas yet</div>';
+    const all = agreedAll();
+    h += '<div class="h">Browse</div>'
+      + navItem({ kind: 'reqs', id: cur.kind === 'reqs' ? cur.id : '' }, cur, 'Requirements', all.length ? all.filter((r) => r.built).length + ' of ' + all.length + (M.spec.preview ? ' ready' : ' built') : '')
+      + navItem({ kind: 'glossary' }, cur, 'Glossary', String(M.spec.glossary.length));
+    h += '<div class="h">Done</div>';
+    h += navItem({ kind: 'done' }, cur, 'Made official', String(M.spec.done.length));
+    return h + '</nav>';
+  }
+
+  // A named feature is coordination, not another approval scope. Existing area approvals stay unchanged.
+  function workspaceLink(item, question) {
+    let h = '<div class="row">';
+    const live = !item.missing && (!question || questionById(item.id));
+    if (live) h += '<button class="link" data-act="go" data-hash="' + esc(hashOf({ kind: question ? 'q' : 'r', id: item.id })) + '">' + esc(item.id + ' · ' + item.title) + '</button>';
+    else h += '<span>' + esc(item.id + ' · ' + item.title) + '</span>';
+    h += '<span class="tag">' + esc(item.status) + (item.built ? ' · built' : '') + '</span></div>';
+    if (item.blocking) h += '<div class="sub">Blocks: ' + esc(item.blocking) + '</div>';
+    if (item.superseded_by && item.superseded_by.length) h += '<div class="sub">Replaced by ' + item.superseded_by.map(esc).join(', ') + '</div>';
+    return h;
+  }
+  function workspaceView(f) {
+    let h = '<div class="kicker">Feature · ' + esc(f.id) + '</div><h1>' + esc(f.title) + '</h1>';
+    h += '<p class="sub">Owner: ' + esc(f.owner) + ' · Product owner: ' + esc(f.product_owner) + '</p>';
+    h += '<p>Read-only coordination view. The linked records define the product; this feature does not approve or change them.</p>';
+    h += '<div class="sub">Metadata: ' + esc(f.file) + '</div>';
+    if (f.base_spec_sha) h += '<div class="sub">Recorded spec snapshot: ' + esc(f.base_spec_sha) + ' (informational)</div>';
+    if (f.areas.length) h += '<p>Areas: ' + f.areas.map(esc).join(', ') + '</p>';
+    if (f.warnings.length) h += '<div class="note">' + f.warnings.map((w) => '<p>' + esc(w) + '</p>').join('') + '</div>';
+    h += '<h2>Open blockers</h2>';
+    h += f.blockers.length ? f.blockers.map((q) => workspaceLink(q, true)).join('') : '<p>No linked open questions.</p>';
+    for (const pair of [['Requirements', f.requirements], ['Technical decisions', f.decisions], ['Constraints', f.constraints], ['Proposals — not agreed', f.proposals], ['Questions', f.open_questions]]) {
+      if (!pair[1].length) continue;
+      h += '<h2>' + esc(pair[0]) + '</h2>' + pair[1].map((item) => workspaceLink(item, pair[0] === 'Questions')).join('');
+    }
+    h += '<h2>Work items</h2>';
+    if (!f.work_items.length) h += '<p>No work items linked yet.</p>';
+    for (const item of f.work_items) {
+      const label = item.id + (item.title ? ' · ' + item.title : '');
+      // Validate here too: no executable or relative URL reaches an href, even in a malformed model.
+      const safe = typeof item.url === 'string' && /^https?:\/\//i.test(item.url) && !/[\u0000-\u0020]/.test(item.url);
+      h += '<div class="term">' + (safe ? '<a class="link" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>' : '<span>' + esc(label) + '</span>');
+      h += '<div class="sub">Repository: ' + esc(item.repository) + ' · Owner: ' + esc(item.owner || 'Unassigned') + '</div></div>';
+    }
+    return h;
+  }
+
+  // One requirement card: a proposal (new, approved or still being written) or an agreed requirement.
+  // `f`: the feature of a new requirement, for its own Approve button.
+  // `full`: shown in full, with nothing to fold.
+  function reqCard(p, kind, feature, f, full) {
+    const secs = splitSections(p.body);
+    const st = secs.find((s) => /^statement$/i.test(s.name));
+    const lead = st || secs.find((s) => s.text) || { name: '', text: p.statement || '' };
+    const rest = secs.filter((s) => s !== lead);
+    const open = full || ui.expanded.has(p.id);
+    let tag = '';
+    let cls = 'req';
+    let meta = '';
+    if (kind === 'draft') { cls += ' draft'; tag = '<span class="tag">still being written</span>'; }
+    else if (kind === 'agreed' || kind === 'done') { cls += ' agreed'; tag = '<span class="tag ok">agreed</span>'; if (p.ratified) meta = 'Made official ' + fmtDate(p.ratified); }
+    else if (p.approver) { cls += ' okd'; tag = '<span class="tag ok">approved</span>'; meta = 'Approved by ' + p.approver; }
+    else { cls += ' new'; tag = '<span class="tag new">new</span>'; }
+    if (kind === 'done' && feature) meta = 'Made official ' + fmtDate(p.ratified) + ' · ' + feature;
+    const built = (kind === 'agreed' || kind === 'done') && p.built;
+    if (built) {
+      // "Ready to try" only where there is a preview site to try it on; elsewhere it is built, by the project's own meaning.
+      tag = '<span class="tag ok">' + (M.spec.preview ? 'ready to try' : 'built') + '</span>';
+      meta += (meta ? ' · ' : '') + (M.spec.preview ? 'On preview since ' + fmtDate(p.built) : 'Built ' + fmtDate(p.built) + (M.spec.builtMeans ? ' · ' + M.spec.builtMeans : ''));
+    }
+    let h = '<article class="' + cls + '"><h2>' + esc(p.title || 'A requirement') + tag + '<span class="id">' + esc(p.id) + '</span></h2>';
+    if (meta) h += '<div class="meta">' + esc(meta) + '</div>';
+    h += '<div class="body">' + md(lead.text) + (open ? sectionsHtml(rest) : '') + '</div>';
+    h += '<div class="acts">';
+    if (built && M.spec.preview) h += '<a class="btn" href="' + esc(M.spec.preview) + '" target="_blank" rel="noopener">Try it on preview</a>';
+    if (kind === 'new' && f && !p.approver) {
+      // An open question in the feature holds up each of its requirements, as it does the whole feature.
+      const held = f.blockers.length > 0;
+      const why = held ? ' title="' + esc('Answer the open question about this feature first.') + '"' : '';
+      h += '<button class="btn" data-act="approve-one" data-area="' + esc(f.area) + '" data-id="' + esc(p.id) + '" data-k="approve-one:' + esc(p.id) + '"' + why
+        + dis(held || locked() || inFlight('approve:' + f.area)) + '>Approve</button>';
+    }
+    if (rest.length && !full) h += '<button class="btn" data-act="expand" data-id="' + esc(p.id) + '" data-k="expand:' + esc(p.id) + '" aria-expanded="' + open + '">' + (open ? 'Show less' : 'Read in full') + '</button>';
+    h += '<button class="btn" data-act="discuss" data-id="' + esc(p.id) + '" data-k="discuss:' + esc(p.id) + '">Discuss</button>';
+    if (kind !== 'agreed' && kind !== 'done') {
+      h += '<button class="btn" data-act="change-open" data-id="' + esc(p.id) + '" data-k="change-open:' + esc(p.id) + '" aria-expanded="' + ui.changing.has(p.id) + '">Change wording</button>';
+    }
+    h += '</div>';
+    if (ui.changing.has(p.id)) {
+      const k = 'change:' + p.id;
+      h += '<div class="box"><p class="hint">Say how it should read. You can write the new wording or describe what to change.</p>'
+        + '<textarea rows="4" data-draft="' + esc(k) + '" data-k="' + esc(k) + '" aria-label="New wording">' + esc(draft(k)) + '</textarea>'
+        + '<div class="acts"><button class="btn blue" data-act="change-send" data-id="' + esc(p.id) + '" data-k="change-send:' + esc(p.id) + '"' + dis(sendBlocked() || inFlight('card:' + p.id)) + '>Send to Claude</button>'
+        + '<button class="btn" data-act="change-close" data-id="' + esc(p.id) + '" data-k="change-close:' + esc(p.id) + '">Cancel</button></div>'
+        + (!listening() ? '<p class="hint" style="margin-top:6px">Claude isn’t here. This will be picked up next time.</p>' : '')
+        + '</div>';
+    }
+    h += msgHtml('card:' + p.id);
+    return h + '</article>';
+  }
+
+  // Sends to Claude are off while Claude is working (live) or while writes are off.
+  function sendBlocked() { return locked() || working(); }
+
+  function officialResultHtml(area) {
+    const r = ui.result[area];
+    if (!r) return '';
+    const made = Array.isArray(r.made) ? r.made : [];
+    const failed = Array.isArray(r.failed) ? r.failed : [];
+    let h = '';
+    if (made.length) {
+      h += '<div class="note ok"><div class="row"><b>' + (made.length === 1 ? '1 requirement is now official.' : made.length + ' requirements are now official.') + '</b>'
+        + '<button class="link" data-act="result-close" data-area="' + esc(area) + '">Close</button></div><ul>'
+        + made.map((m) => '<li>' + esc(m.title || 'A requirement') + '</li>').join('') + '</ul>'
+        + (Array.isArray(r.terms) && r.terms.length ? 'Agreed along with it: ' + r.terms.map((t) => '<b>' + esc(t) + '</b>').join(', ') + '.' : '') + '</div>';
+    }
+    if (r.commitError) h += '<div class="note err">These were made official but could not be saved to the project history. Ask the developer to look at it.</div>';
+    if (r.review || made.some((m) => m.warning)) h += '<div class="note warn">Some technical details now need the developer’s attention. Nothing is broken.</div>';
+    if (failed.length) {
+      h += '<div class="note warn"><div class="row"><b>' + (failed.length === 1 ? 'This one could not be made official yet.' : 'These could not be made official yet.') + '</b>'
+        + (made.length ? '' : '<button class="link" data-act="result-close" data-area="' + esc(area) + '">Close</button>') + '</div><ul>'
+        + failed.map((f) => '<li>' + esc(quote(f.title || 'A requirement')) + ': ' + esc(f.reason || 'it needs the developer to look at it') + '.</li>').join('')
+        + '</ul>It stays approved. The developer will look at it before it can be made official.</div>';
+    }
+    if (!made.length && !failed.length) {
+      h += '<div class="note"><div class="row">There was nothing approved to make official.<button class="link" data-act="result-close" data-area="' + esc(area) + '">Close</button></div></div>';
+    }
+    return h;
+  }
+
+  function featureView(f) {
+    const drafts = new Set(f.drafts.map((d) => d.id));
+    const approvedN = f.proposals.filter((p) => p.approver).length;
+    let sub = plural(f.proposals.length, 'new requirement') + ' · ' + f.agreed.length + ' agreed';
+    if (approvedN) sub += ' · ' + approvedN + ' approved';
+    const builtN = f.agreed.filter((r) => r.built).length;
+    if (builtN) sub += ' · ' + builtN + (M.spec.preview ? ' ready to try' : ' built');
+    let h = '<div class="kicker">Feature</div><h1>' + esc(f.name) + '</h1><div class="sub">' + esc(sub) + '</div>';
+    h += officialResultHtml(f.area);
+    if (f.blockers.length) {
+      const n = f.blockers.length;
+      const lead = f.proposals.length
+        ? (n === 1 ? '1 question holds this up.' : n + ' questions hold this up.')
+        : (n === 1 ? '1 open question about this feature.' : n + ' open questions about this feature.');
+      h += '<div class="note warn"><b>' + lead + '</b><ul>' + f.blockers.map((q) => '<li>' + esc(quote(q.title || 'A question'))
+        + ' <button class="link" data-act="go" data-hash="' + esc(hashOf({ kind: 'q', id: q.id })) + '">Answer it</button></li>').join('') + '</ul></div>';
+    }
+    const props = f.proposals.slice();
+    for (const p of props) h += reqCard(p, drafts.has(p.id) ? 'draft' : 'new', '', f);
+    if (f.agreed.length) {
+      h += '<div class="group">Already agreed</div>';
+      for (const r of f.agreed) h += reqCard(r, 'agreed');
+    }
+    if (!props.length && !f.agreed.length) h += '<p class="empty">Nothing has been written for this feature yet.</p>';
+    return h;
+  }
+
+  // The waiting words in the "make official" confirmation, ticked until the owner unticks one.
+  function tickTermsHtml() {
+    const terms = waitingTerms();
+    if (!terms.length) return '';
+    return '<div class="words" id="words">' + (terms.length === 1 ? 'A word is waiting to be agreed. Ticked, it is agreed along with this:' : 'These words are waiting to be agreed. The ticked ones are agreed along with this:')
+      + terms.map((t) => '<label><input type="checkbox" data-act="tick-term" data-term="' + esc(t.term) + '" data-k="tick:' + esc(t.term) + '"'
+        + (ui.unticked.has(t.term) ? '' : ' checked') + '><span>' + termHtml(t) + '</span></label>').join('') + '</div>';
+  }
+
+  function footerHtml(f) {
+    if (!f.proposals.length) return '';
+    const ready = f.proposals.filter((p) => p.ready);
+    const toApprove = ready.filter((p) => !p.approver);
+    const approved = ready.filter((p) => p.approver);
+    const held = f.blockers.map((q) => 'Answer ' + quote(q.title || 'the open question') + ' first.');
+    const reasons = held.concat(f.drafts.map((d) => quote(d.title || 'A requirement') + ' is still being written.'));
+    // Some approved and some not: those can be made official on their own, unless a question holds the feature up.
+    const partial = approved.length > 0 && (toApprove.length > 0 || f.drafts.length > 0);
+    const p = ui.pending && ui.pending.area === f.area ? ui.pending : null;
+    const area = esc(f.area);
+    let left;
+    let right;
+    if (p && p.stage === 'name') {
+      left = '<label for="who-input"><b>Who is approving?</b></label> Your name goes on each requirement you approve.' + msgHtml('name');
+      right = '<input type="text" id="who-input" data-draft="name" data-k="name" value="' + esc(draft('name')) + '" autocomplete="name">'
+        + '<button class="btn pri" data-act="name-save" data-k="name-save"' + dis(locked() || inFlight('name')) + '>Continue</button>'
+        + '<button class="btn" data-act="pending-cancel" data-k="pending-cancel">Cancel</button>';
+    } else if (p && p.stage === 'open') {
+      const one = p.questions.length === 1;
+      left = '<b>' + (one ? 'Claude has a question open about this.' : 'Claude has ' + p.questions.length + ' questions open about this.')
+        + '</b> ' + (one ? 'The answer' : 'The answers') + ' may change what you are approving.'
+        + '<ul class="openq">' + p.questions.map((q) => '<li>' + esc(q.title) + '</li>').join('') + '</ul>'
+        + (listening() ? '' : '<div class="why">Claude isn’t here, so ' + (one ? 'it' : 'they') + ' can’t be answered now.</div>');
+      right = '<button class="btn pri" data-act="go" data-hash="' + esc(hashOf({ kind: 'round' })) + '" data-k="open-go">Go to Claude’s questions</button>'
+        + '<button class="btn" data-act="open-anyway" data-k="open-anyway"' + dis(locked() || inFlight('approve:' + f.area)) + '>Approve anyway</button>'
+        + '<button class="btn" data-act="pending-cancel" data-k="pending-cancel">Cancel</button>';
+    } else if (p && p.stage === 'confirm') {
+      const only = p.action === 'official-approved';
+      const n = only ? approved.length : ready.length;
+      left = '<b>This makes ' + (only ? 'the ' : '') + (n === 1 ? '1 ' + (only ? 'approved ' : '') + 'requirement' : n + ' ' + (only ? 'approved ' : '') + 'requirements')
+        + ' official and saves ' + (n === 1 ? 'it' : 'them') + ' in the project history.' + (only ? ' The others stay as they are.' : '') + ' Continue?</b>' + tickTermsHtml() + msgHtml('footer:' + f.area);
+      right = '<button class="btn pri" data-act="official-go" data-area="' + area + '" data-k="official-go"' + dis(locked() || (only ? held : reasons).length > 0 || inFlight('name')) + '>Yes, make ' + (n === 1 ? 'it' : 'them') + ' official</button>'
+        + '<button class="btn" data-act="pending-cancel" data-k="pending-cancel">Cancel</button>';
+    } else {
+      let line;
+      if (partial) {
+        line = approved.length + ' of ' + f.proposals.length + ' approved. ' + (toApprove.length
+          ? 'Approve the others one by one, or all at once with Approve feature. You can make the approved ones official now.'
+          : 'The rest is still being written. You can make the approved ones official now.');
+      } else if (toApprove.length > 1) line = 'Approving sets your name on all ' + toApprove.length + ' requirements as written now.';
+      else if (toApprove.length === 1) line = 'Approving sets your name on the 1 requirement as written now.';
+      else if (ready.length) {
+        line = ready.length === 1 ? 'It is approved. Making it official adds it to the agreed spec.'
+          : 'All ' + ready.length + ' are approved. Making them official adds them to the agreed spec.';
+      }
+      else line = 'Nothing here can be approved until it is written.';
+      left = esc(line);
+      if (reasons.length) left += '<div class="why" id="why-' + area + '">' + reasons.map(esc).join(' ') + '</div>';
+      else if (busy()) left += '<div class="why">Making a feature official…</div>';
+      if (M.nameSaved && M.name) left += '<div class="who">You approve as ' + esc(M.name) + '. <button class="link" data-act="rename" data-area="' + area + '">Change</button></div>';
+      left += msgHtml('footer:' + f.area);
+      const descr = reasons.length ? ' aria-describedby="why-' + area + '"' : '';
+      right = '<button class="btn" data-act="approve" data-area="' + area + '" data-k="approve"' + descr + dis(reasons.length > 0 || !toApprove.length || locked() || inFlight('approve:' + f.area)) + '>Approve feature</button>'
+        + (partial ? '<button class="btn" data-act="official-approved" data-area="' + area + '" data-k="official-approved"' + (held.length ? descr : '')
+          + dis(held.length > 0 || locked() || inFlight('approve:' + f.area)) + '>Make approved official</button>' : '')
+        + '<button class="btn pri" data-act="official" data-area="' + area + '" data-k="official"' + descr + dis(reasons.length > 0 || !ready.length || locked() || inFlight('approve:' + f.area)) + '>Approve and make official</button>';
+    }
+    return '<footer class="foot"><div class="left">' + left + '</div><div class="right">' + right + '</div></footer>';
+  }
+
+  // `off`: shown with the stored choice, but nothing can be picked.
+  function optionsHtml(qid, options, recK, pickKey, off) {
+    const picked = draft(pickKey);
+    return options.map((o) => {
+      const on = picked === o.k;
+      const isRec = recK === o.k;
+      const name = o.name ? '<div class="on-name">' + mdInline(o.name) + (isRec ? '<span class="tag rec">recommended</span>' : '') + '</div>' : '';
+      const text = md(o.text);
+      return '<div class="opt' + (on ? ' on' : '') + (off ? ' off' : '') + '" role="radio" tabindex="' + (off ? '-1' : '0') + '" aria-checked="' + on + '"'
+        + (off ? ' aria-disabled="true"' : '') + ' data-act="pick" data-key="' + esc(pickKey)
+        + '" data-v="' + esc(o.k) + '" data-k="' + esc(pickKey + ':' + o.k) + '"><span class="k">' + esc(o.k) + '</span><div class="ot">'
+        + name + (name ? text : (text || '') + (isRec ? '<span class="tag rec">recommended</span>' : '')) + '</div></div>';
+    }).join('');
+  }
+  const recLetter = (s) => { const m = /^\s*\**\s*([A-Z])[.):\s]/.exec(String(s || '')); return m ? m[1] : null; };
+
+  function questionView(q) {
+    const f = featureByArea(String(q.area || '').trim());
+    const bits = [];
+    if (f) bits.push('About ' + f.name);
+    if (q.asked) bits.push('asked ' + fmtDate(q.asked));
+    let h = '<div class="kicker">A question for you<span class="id">' + esc(q.id) + '</span></div><h1>' + esc(q.title || 'A question') + '</h1>';
+    if (bits.length) h += '<div class="sub">' + esc(bits.join(' · ')) + '</div>';
+    if (q.blocking) h += '<div class="note"><b>It holds up:</b> ' + mdInline(q.blocking) + '</div>';
+    if (q.why) h += '<h2 class="part">Why we are asking</h2>' + md(q.why);
+    if (q.situation) h += '<h2 class="part">Situation</h2>' + md(q.situation);
+    const rec = recLetter(q.recommendation);
+    if (q.options && q.options.length) {
+      h += '<h2 class="part">Options</h2><div role="radiogroup" aria-label="Options">' + optionsHtml(q.id, q.options, rec, 'pick:' + q.id) + '</div>';
+    }
+    if (q.recommendation) h += '<h2 class="part">Recommendation</h2><div class="recblock">' + md(q.recommendation) + '</div>';
+    const k = 'answer:' + q.id;
+    h += '<h2 class="part">Your answer</h2>'
+      + '<p class="hint">Picking an option is enough. So is ' + quote('neither, because …') + ', a partial answer, or ' + quote('I don’t know, ask …') + '.</p>'
+      + '<textarea rows="4" data-draft="' + esc(k) + '" data-k="' + esc(k) + '" aria-label="Your answer" placeholder="Write here, in your own words.">' + esc(draft(k)) + '</textarea>'
+      + '<div class="acts"><button class="btn pri" data-act="answer" data-id="' + esc(q.id) + '" data-k="answer-save:' + esc(q.id) + '"' + dis(locked() || inFlight('answer:' + q.id)) + '>Save answer</button></div>'
+      + msgHtml('answer:' + q.id);
+    return h;
+  }
+
+  function answeredView(flash) {
+    const f = featureByArea(String(flash.area || '').trim());
+    let h = '<div class="kicker">A question for you</div><h1>' + esc(flash.title || 'A question') + '</h1>';
+    h += '<div class="note ok"><b>Your answer is saved.</b> '
+      + (listening() ? 'Claude will turn it into requirements.' : 'Claude isn’t here. This will be picked up next time.') + '</div>';
+    if (f) h += '<button class="btn" data-act="go" data-hash="' + esc(hashOf({ kind: 'f', id: f.area })) + '">Go to ' + esc(f.name) + '</button>';
+    return h;
+  }
+
+  function roundView(r) {
+    let h = '<div class="kicker">Claude’s questions' + (r.n ? '<span class="id">round ' + esc(r.n) + '</span>' : '') + '</div>'
+      + '<h1>Claude’s questions</h1><div class="sub">Answer what you can, then send them to Claude together.</div>';
+    // Only a listening Claude can take these answers: without one the cards are read-only, keeping what was typed.
+    const off = !listening();
+    for (const q of r.questions) {
+      const answered = q.status === 'answered';
+      h += '<article class="req ' + (answered ? 'agreed' : 'new') + '"><h2>' + esc(q.title) + (answered ? '<span class="tag ok">answered</span>' : '') + '</h2>';
+      h += '<div class="body">' + sectionsHtml(splitSections(q.body)) + '</div>';
+      const rec = q.rec || {};
+      if (answered) {
+        const a = q.answer;
+        const shown = typeof a === 'string' ? a : a && typeof a === 'object' ? [a.option, a.text].filter(Boolean).join('. ') : '';
+        if (shown) h += '<h3>Your answer</h3>' + md(shown);
+      } else {
+        const opts = Array.isArray(q.options) ? q.options.map((o) => ({ k: String(o.k), name: '', text: String(o.text || '') })) : [];
+        if (opts.length) h += '<div role="radiogroup" aria-label="Options" style="margin-top:8px">' + optionsHtml(q.id, opts, rec.option ? String(rec.option) : null, 'rpick:' + q.id, off) + '</div>';
+        const recText = rec.option ? 'Claude recommends ' + rec.option + '.' : rec.text ? 'Claude suggests: ' + rec.text : '';
+        if (recText || rec.why) h += '<div class="recblock">' + md([recText, rec.why].filter(Boolean).join(' ')) + '</div>';
+        const k = 'round:' + q.id;
+        h += '<textarea rows="2" data-draft="' + esc(k) + '" data-k="' + esc(k) + '" aria-label="Your answer" placeholder="' + (opts.length ? 'Or say it in your own words' : 'Your answer') + '"'
+          + (off ? ' readonly aria-readonly="true"' : '') + '>' + esc(draft(k)) + '</textarea>';
+      }
+      h += '</article>';
+    }
+    const why = !listening() ? 'Claude isn’t here, so these can’t be sent now. Your answers are kept for when Claude is back.'
+      : processing() ? processingText() : '';
+    h += '<div class="acts"><button class="btn blue" data-act="round-send" data-k="round-send"' + dis(!listening() || sendBlocked() || inFlight('round')) + '>Send to Claude</button></div>';
+    if (why) h += '<div class="msg info">' + esc(why) + '</div>';
+    h += msgHtml('round');
+    return h;
+  }
+
+  function doneView() {
+    const done = M.spec.done;
+    let h = '<div class="kicker">Done</div><h1>Made official</h1><div class="sub">Requirements made official in the last two weeks.</div>';
+    if (!done.length) return h + '<p class="empty">Nothing has been made official in the last two weeks.</p>';
+    const areaOf = {};
+    for (const f of features()) for (const r of f.agreed) areaOf[r.id] = f.name;
+    for (const r of done) h += reqCard(r, 'done', areaOf[r.id] || '');
+    return h;
+  }
+
+  const agreedAll = () => features().reduce((out, f) => out.concat(f.agreed), []);
+
+  // Every agreed requirement, by feature: all, the built ones or the others.
+  function requirementsView(filter) {
+    const shows = (r, k) => (k === 'built' ? !!r.built : k === 'notbuilt' ? !r.built : true);
+    const tab = (k, label) => '<button class="btn" data-act="go" data-hash="' + esc(hashOf({ kind: 'reqs', id: k })) + '" data-k="reqs:' + k + '" aria-pressed="' + (k === filter) + '">'
+      + label + ' (' + agreedAll().filter((r) => shows(r, k)).length + ')</button>';
+    let h = '<div class="kicker">Browse</div><h1>Requirements</h1><div class="sub">What has been agreed'
+      + (!M.spec.preview && M.spec.builtMeans ? ' · built means: ' + esc(M.spec.builtMeans) : '') + '</div>';
+    h += '<div class="filters">' + tab('', 'All') + tab('built', M.spec.preview ? 'Ready to try' : 'Built') + tab('notbuilt', M.spec.preview ? 'Not ready yet' : 'Not built') + '</div>';
+    let any = false;
+    for (const f of features()) {
+      const shown = f.agreed.filter((r) => shows(r, filter));
+      if (!shown.length) continue;
+      any = true;
+      h += '<div class="group">' + esc(f.name) + '</div>' + shown.map((r) => reqCard(r, 'agreed')).join('');
+    }
+    return any ? h : h + '<p class="empty">No requirement here.</p>';
+  }
+
+  // The requirement a looked-up id stands for, as its feature has it: { f, p, agreed }; null for anything else.
+  function liveRequirement(id) {
+    for (const f of features()) {
+      const a = f.agreed.find((r) => r.id === id);
+      if (a) return { f, p: a, agreed: true };
+      const p = f.proposals.find((r) => r.id === id);
+      if (p) return { f, p, agreed: false };
+    }
+    return null;
+  }
+  const recordLink = (id) => '<button class="link" data-act="go" data-hash="' + esc(hashOf({ kind: 'r', id })) + '">' + esc(id) + '</button>';
+  // One record, looked up. Requirements as everywhere else; what belongs to the developer is only read.
+  function recordView(id) {
+    const live = liveRequirement(id);
+    if (live) {
+      const f = live.f;
+      const kind = live.agreed ? 'agreed' : f.drafts.some((d) => d.id === id) ? 'draft' : 'new';
+      return '<div class="kicker">Requirement</div><div class="sub">Feature: <button class="link" data-act="go" data-hash="' + esc(hashOf({ kind: 'f', id: f.area })) + '">' + esc(f.name) + '</button></div>'
+        + officialResultHtml(f.area) + reqCard(live.p, kind, '', f, true);
+    }
+    const r = recordById(id);
+    if (!r) return '<div class="kicker">Find</div><h1>Not found</h1><p class="empty">There is no ' + esc(id) + '.</p>';
+    // The developer's own text: its links stay ids.
+    const text = (s) => (window.lsMarkdown ? window.lsMarkdown.render(s, {}) : '<p>' + esc(s) + '</p>');
+    const links = (label, ids) => (ids.length ? '<div class="meta">' + label + ' ' + ids.map(recordLink).join(', ') + '</div>' : '');
+    const meta = [r.ratified ? 'Made official ' + fmtDate(r.ratified) : '', r.area].filter(Boolean).join(' · ');
+    return '<div class="kicker">' + esc(r.type || 'Record') + '</div><article class="req"><h2>' + esc(r.title || r.id) + '<span class="tag">' + esc(r.status) + '</span><span class="id">' + esc(r.id) + '</span></h2>'
+      + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '')
+      + links('Replaced by', r.supersededBy) + links('Implements', r.implements) + links('Depends on', r.dependsOn)
+      + '<div class="body">' + splitSections(r.body).map((s) => (s.name ? '<h3>' + esc(s.name) + '</h3>' : '') + text(s.text)).join('') + '</div></article>';
+  }
+
+  function glossaryView() {
+    const q = ui.glossaryFilter.trim().toLowerCase();
+    const terms = M.spec.glossary.filter((t) => [t.term, t.def].concat(t.avoid).join('\n').toLowerCase().indexOf(q) >= 0)
+      .sort((a, b) => a.term.localeCompare(b.term));
+    return '<div class="kicker">Browse</div><h1>Glossary</h1><div class="sub">The words everyone uses the same way.</div>'
+      + '<input type="text" data-act="glossary-filter" data-k="glossary-filter" autocomplete="off" placeholder="Filter the words…" aria-label="Filter the words" value="' + esc(ui.glossaryFilter) + '">'
+      + (terms.length ? '<dl class="words-list">' + terms.map((t) => '<dt>' + esc(t.term) + '</dt><dd>' + meaningHtml(t) + '</dd>').join('') + '</dl>'
+        : '<p class="empty">' + (q ? 'No word matches.' : 'No words have been agreed yet.') + '</p>');
+  }
+
+  // ---- the guide (Help) ----
+  // Fetched once, from spec/tools/ui-help.md: "## " lines make its sections, the text before the first is its summary.
+  function loadHelp() {
+    if (ui.help.loading) return;
+    ui.help.loading = true;
+    api('GET', '/help').then((r) => {
+      ui.help.loading = false;
+      if (r.ok && typeof r.data.markdown === 'string') ui.help.text = r.data.markdown;
+      else ui.help.error = r.network ? r.error : 'The guide could not be loaded. Ask the developer to look at it.';
+      render();
+    });
+  }
+  function helpView() {
+    let h = '<div class="kicker">Help</div><h1>Using this page</h1>' + upToDateHtml();
+    if (ui.help.text == null) {
+      if (!ui.help.error) loadHelp();
+      return h + '<p class="empty">' + esc(ui.help.error || 'Loading the guide…') + '</p>';
+    }
+    const parts = splitSections(ui.help.text);
+    const intro = parts.length && !parts[0].name ? parts.shift() : null;
+    if (intro) h += '<div class="sub">' + mdInline(intro.text) + '</div>';
+    h += '<nav class="toc" aria-label="In this guide"><ul>' + parts.map((s, i) =>
+      '<li><button class="link" data-act="help-jump" data-i="' + i + '">' + esc(s.name) + '</button></li>').join('') + '</ul></nav>';
+    h += parts.map((s, i) => '<h2 class="part" id="help-' + i + '">' + esc(s.name) + '</h2>' + md(s.text)).join('');
+    return h;
+  }
+  const isHelpCommand = (text) => /^\/help$/i.test(String(text || '').trim());
+  function openHelp(k) {
+    if (k) setDraft(k, '');
+    go('#help');
+  }
+
+  // ---- the chat panel ----
+  function chatCtx(sel) {
+    if (sel.kind === 'help' || sel.kind === 'glossary' || sel.kind === 'feature') return null;
+    if (sel.kind === 'r') {
+      const live = liveRequirement(sel.id);
+      return live && { key: 'r:' + sel.id, title: 'this requirement', whole: null, targets: [{ id: sel.id, title: live.p.title }], placeholder: 'Ask about this requirement…' };
+    }
+    if (sel.kind === 'reqs') {
+      return { key: 'reqs', title: 'Requirements', whole: null, targets: agreedAll().filter((r) => !sel.id || !!r.built === (sel.id === 'built')).map((r) => ({ id: r.id, title: r.title })), placeholder: 'Ask about a requirement…' };
+    }
+    if (sel.kind === 'q') {
+      const q = questionById(sel.id);
+      if (!q) return null;
+      return { key: 'q:' + q.id, title: 'this question', whole: null, targets: [{ id: q.id, title: q.title }], placeholder: 'Ask about this question…' };
+    }
+    if (sel.kind === 'f') {
+      const f = featureByArea(sel.id);
+      return { key: 'f:' + f.area, title: f.name, whole: 'area:' + f.area, targets: f.proposals.concat(f.agreed).map((p) => ({ id: p.id, title: p.title })), placeholder: 'Ask about this feature…' };
+    }
+    if (sel.kind === 'round') {
+      const r = liveRound();
+      return { key: 'round', title: 'Claude’s questions', whole: null, liveOnly: true, targets: r.questions.map((q) => ({ id: q.id, title: q.title })), placeholder: 'Ask about these questions…' };
+    }
+    return { key: 'done', title: 'Made official', whole: null, targets: M.spec.done.map((r) => ({ id: r.id, title: r.title })), placeholder: 'Ask about a requirement…' };
+  }
+  function chatTarget(ctx) {
+    const t = ui.chatTarget[ctx.key];
+    const ids = ctx.targets.map((x) => x.id);
+    if (t && (ids.indexOf(t) >= 0 || (t === ctx.whole && listening()))) return t;
+    if (ctx.whole && listening()) return ctx.whole;
+    if (ctx.targets.length === 1 || (ctx.liveOnly && ctx.targets.length)) return ctx.targets[0].id;
+    return '';
+  }
+  function messagesFor(item) {
+    const thread = (M.state.threads && Array.isArray(M.state.threads[item])) ? M.state.threads[item] : [];
+    const said = new Set(thread.filter((m) => m && m.who === 'user').map((m) => String(m.text).trim()));
+    const mine = (Array.isArray(store.sent[item]) ? store.sent[item] : []).filter((s) => !said.has(String(s.text).trim()))
+      .map((s) => ({ who: 'user', text: s.text, at: s.at, local: true }));
+    return thread.filter((m) => m && typeof m.text === 'string').concat(mine)
+      .sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
+  }
+  function notesFor(item) {
+    const list = (M.comments && Array.isArray(M.comments[item])) ? M.comments[item] : [];
+    // Notes the tools leave for the developer are technical; they stay off the page.
+    return list.filter((c) => c && c.author !== 'living-spec' && typeof c.text === 'string');
+  }
+  function chatHtml(sel) {
+    const ctx = chatCtx(sel);
+    if (!ctx) return '<aside class="chat" aria-label="Talk to Claude"><div class="ttl">Talk to Claude</div><div class="msgs" id="msgs"><div class="nothing">Pick a question or a feature to talk about it.</div></div></aside>';
+    const target = chatTarget(ctx);
+    const shown = target || ctx.whole || '';
+    const msgs = shown ? messagesFor(shown) : [];
+    const notes = shown ? notesFor(shown) : [];
+    let h = '<aside class="chat" aria-label="Talk to Claude"><div class="ttl">Talk to Claude <span class="sub2">· ' + esc(ctx.title) + '</span></div>';
+    h += '<div class="msgs" id="msgs" aria-live="polite">';
+    if (M.state.note && listening()) h += '<div class="m a"><div class="who">Claude</div>' + md(String(M.state.note)) + '</div>';
+    const targetTitle = (ctx.targets.find((x) => x.id === shown) || {}).title;
+    if (shown && shown !== ctx.whole && targetTitle && ctx.targets.length > 1) h += '<div class="sect">' + esc(targetTitle) + '</div>';
+    for (const m of msgs) {
+      const you = m.who === 'user';
+      h += '<div class="m ' + (you ? 'u' : 'a') + '"><div class="who">' + (you ? 'You' : 'Claude') + (m.at ? ' · ' + esc(fmtWhen(m.at)) : '') + '</div>' + md(m.text) + '</div>';
+    }
+    if (notes.length) {
+      h += '<div class="sect">Notes</div>';
+      for (const c of notes) {
+        const text = String(c.text).replace(/^\s*@claude\b[:,]?\s*/i, '');
+        const label = (c.author || 'Someone') + (c.kind === 'change' ? ' · change wording' : '') + (c.at ? ' · ' + fmtWhen(c.at) : '');
+        h += '<div class="m n"><div class="who">' + esc(label) + '</div>' + md(text) + '</div>';
+      }
+    }
+    if (!msgs.length && !notes.length && !(M.state.note && listening())) {
+      h += '<div class="nothing">' + (shown ? 'Nothing said here yet.' : 'Pick a requirement to see its notes.') + '</div>';
+    }
+    // Claude's reply in the making, where the reply will appear.
+    if (processing()) h += '<div class="m a typing" role="status"><div class="who">Claude</div><div class="working"><span class="spin"></span>' + (working() ? 'Working on it…' : 'Got your message, starting soon…') + '</div></div>';
+    h += '</div>';
+    h += termsHtml();
+    // The box that sends a "discuss".
+    const k = 'chat:' + ctx.key;
+    h += '<div class="compose">';
+    const offlineFeature = ctx.whole && !listening();
+    if (ctx.targets.length && (ctx.targets.length > 1 || ctx.whole)) {
+      const label = offlineFeature || (!ctx.whole && !target) ? 'Pick a requirement to leave a note on' : 'About';
+      h += '<label for="chat-about">' + esc(label) + '</label><select id="chat-about" data-act-change="chat-about" data-ctx="' + esc(ctx.key) + '" data-k="chat-about">';
+      if (ctx.whole && listening()) h += '<option value="' + esc(ctx.whole) + '"' + (target === ctx.whole ? ' selected' : '') + '>The whole feature</option>';
+      if (!target) h += '<option value="" selected disabled>Pick a requirement</option>';
+      for (const t of ctx.targets) h += '<option value="' + esc(t.id) + '"' + (t.id === target ? ' selected' : '') + '>' + esc(t.title || t.id) + '</option>';
+      h += '</select>';
+    }
+    const liveOnlyOff = ctx.liveOnly && !listening();
+    if (!listening()) {
+      const hint = liveOnlyOff ? 'Claude isn’t here. You can talk about these when Claude is back.'
+        : offlineFeature && !ctx.targets.length ? 'Claude isn’t here, and this feature has no requirement to leave a note on yet.'
+          : 'Claude isn’t here. Notes will be picked up next time.';
+      h += '<p class="hint">' + hint + '</p>';
+    }
+    h += '<textarea rows="3" id="chat-input" data-draft="' + esc(k) + '" data-k="chat-input" aria-label="Message to Claude" placeholder="' + esc(ctx.placeholder) + '"'
+      + dis(liveOnlyOff) + '>' + esc(draft(k)) + '</textarea>';
+    h += '<div class="acts"><button class="btn blue" data-act="chat-send" data-k="chat-send"' + dis(sendBlocked() || liveOnlyOff || !target || inFlight('chat:' + ctx.key)) + '>Send</button></div>';
+    h += msgHtml('chat:' + ctx.key);
+    h += '</div></aside>';
+    // Grows when a message lands or the typing bubble appears, so the chat scrolls to it; a reply replacing
+    // the bubble still grows it (2n+1 -> 2n+2).
+    return { html: h, count: (msgs.length + notes.length) * 2 + (processing() ? 1 : 0) };
+  }
+
+  // The words waiting to be agreed.
+  const waitingTerms = () => (Array.isArray(M.terms) ? M.terms : []);
+  function meaningHtml(t) {
+    const avoid = Array.isArray(t.avoid) && t.avoid.length ? ' <span class="avoid"><em>Not:</em> ' + esc(t.avoid.join(', ')) + '</span>' : '';
+    return mdInline(t.def || '') + avoid;
+  }
+  // A word and its meaning; for a word the glossary already has, what it says today comes first.
+  function termHtml(t) {
+    return '<b>' + esc(t.term) + '</b>' + (t.state === 'changed' && t.current
+      ? '<span class="tag new">new meaning</span><div class="today"><em>Today:</em> ' + meaningHtml(t.current) + '</div><div><em>New:</em> ' + meaningHtml(t) + '</div>'
+      : ': ' + meaningHtml(t));
+  }
+
+  function termsHtml() {
+    const terms = waitingTerms();
+    if (!terms.length) return '';
+    let h = '<div class="terms" id="terms"><div class="sect" style="margin:4px 0 0">Words to agree</div>';
+    for (const t of terms) {
+      h += '<div class="term">' + termHtml(t)
+        + '<div class="acts"><button class="btn" data-act="term" data-term="' + esc(t.term) + '" data-k="term:' + esc(t.term) + '"' + dis(locked() || inFlight('term:' + t.term)) + '>Agree term</button></div>'
+        + msgHtml('term:' + t.term) + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function render() {
+    if (!M) {
+      if (conn !== 'ok') app.innerHTML = '<div style="flex:none">' + bannersHtml() + '</div><div class="doc"><p class="empty">The spec is not open yet.</p></div>';
+      return;
+    }
+    // Keep focus, cursor and scroll across the rebuild.
+    const active = document.activeElement;
+    const focusKey = active && active.dataset ? active.dataset.k : null;
+    let selStart = null;
+    let selEnd = null;
+    try { if (focusKey && typeof active.selectionStart === 'number') { selStart = active.selectionStart; selEnd = active.selectionEnd; } } catch (e) { /* not a text box */ }
+    const scrolls = {};
+    for (const id of ['nav', 'doc', 'msgs', 'terms', 'words']) { const el = document.getElementById(id); if (el) scrolls[id] = el.scrollTop; }
+
+    const sel = currentSel();
+    const vk = viewKey(sel);
+    let main;
+    let foot = '';
+    if (sel.kind === 'q') {
+      const q = questionById(sel.id);
+      main = q ? questionView(q) : answeredView(ui.flash);
+    } else if (sel.kind === 'f') {
+      const f = featureByArea(sel.id);
+      main = featureView(f);
+      foot = footerHtml(f);
+    } else if (sel.kind === 'feature') {
+      main = workspaceView(workspaceById(sel.id));
+    } else if (sel.kind === 'round') {
+      main = roundView(liveRound());
+    } else if (sel.kind === 'reqs') {
+      main = requirementsView(sel.id);
+    } else if (sel.kind === 'r') {
+      main = recordView(sel.id);
+      // Approving one asks for a name, and shows open questions, in the feature's footer.
+      const live = liveRequirement(sel.id);
+      if (live && !live.agreed) foot = footerHtml(live.f);
+    } else if (sel.kind === 'glossary') {
+      main = glossaryView();
+    } else if (sel.kind === 'help') {
+      main = helpView();
+    } else {
+      main = doneView();
+    }
+    const chat = chatHtml(sel);
+    const chatInner = typeof chat === 'string' ? chat : chat.html;
+    const count = typeof chat === 'string' ? 0 : chat.count;
+
+    app.innerHTML = headerHtml() + bannersHtml()
+      + '<div class="cols">' + navHtml(sel) + '<main class="doc" id="doc"><div class="inner">' + main + '</div></main>' + chatInner + '</div>' + foot;
+    clearTimeout(thawTimer);
+    if (frozen()) {
+      freeze();
+      if (!ui.handing && !pulling()) thawTimer = setTimeout(render, Math.max(1000, newsAt + WORKING_FRESH_MS - Date.now() + 500));
+    }
+
+    const sameView = vk === ui.lastView;
+    for (const id of Object.keys(scrolls)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (id === 'doc' && !sameView) continue;
+      if (id === 'msgs' && (!sameView || count > ui.lastMsgCount)) { el.scrollTop = el.scrollHeight; continue; }
+      el.scrollTop = scrolls[id];
+    }
+    if (!sameView) { const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight; }
+    ui.lastView = vk;
+    ui.lastMsgCount = count;
+    if (focusKey) {
+      const el = app.querySelector('[data-k="' + (window.CSS && CSS.escape ? CSS.escape(focusKey) : focusKey) + '"]');
+      if (el && !el.disabled) {
+        el.focus({ preventScroll: true });
+        if (selStart !== null && typeof el.setSelectionRange === 'function') { try { el.setSelectionRange(selStart, selEnd); } catch (e) { /* ignore */ } }
+      }
+    }
+  }
+
+  // ---- actions ----
+  function go(hash) {
+    if (location.hash === hash) { render(); return; }
+    location.hash = hash;
+  }
+  function focusChat() {
+    const el = document.getElementById('chat-input');
+    if (el && !el.disabled) el.focus();
+  }
+
+  function needName(area, action, id) {
+    if (M.nameSaved) return false;
+    setDraft('name', draft('name') || M.name || '');
+    ui.pending = { area, action, stage: 'name', id };
+    setMsg('name', null);
+    return true;
+  }
+
+  // Runs fn with key marked in flight (its button off); a second call meanwhile does nothing.
+  async function once(key, fn) {
+    if (ui.sending.has(key)) return undefined;
+    ui.sending.add(key);
+    render();
+    try { return await fn(); } finally { ui.sending.delete(key); }
+  }
+
+  // The server holds an approval back while Claude's questions about it are open: shows them, and what to do.
+  function heldByQuestions(r, retry) {
+    if (r.ok || !r.data || !r.data.needsConfirm || !Array.isArray(r.data.questions)) return false;
+    ui.pending = Object.assign({ stage: 'open', questions: r.data.questions }, retry);
+    render();
+    pollNow();
+    return true;
+  }
+  function approveAnyway() {
+    const p = ui.pending;
+    if (!p || p.stage !== 'open') return undefined;
+    const anyway = p.questions.map((q) => q.id);
+    if (p.action === 'approve') return doApprove(p.area, anyway);
+    if (p.action === 'approve-one') return doApproveOne(p.area, p.id, anyway);
+    return doOfficial(p.area, { approvedOnly: p.approvedOnly, anyway, terms: p.terms });
+  }
+
+  async function doApprove(area, anyway) {
+    if (inFlight('approve:' + area)) return;
+    ui.pending = null;
+    setMsg('footer:' + area, null);
+    const r = await once('approve:' + area, () => api('POST', '/approve', anyway ? { area, anyway } : { area }));
+    if (heldByQuestions(r, { area, action: 'approve' })) return;
+    if (r.ok) {
+      const n = Array.isArray(r.data.approved) ? r.data.approved.length : 0;
+      setMsg('footer:' + area, 'ok', n ? 'Approved. Your name is on ' + plural(n, 'requirement') + '.' : 'Everything here was already approved.');
+    } else if (!r.network) setMsg('footer:' + area, 'err', friendly(r));
+    else setMsg('footer:' + area, 'err', r.error);
+    render();
+    pollNow();
+  }
+
+  // One requirement: the message goes on its card, where the button was.
+  async function doApproveOne(area, id, anyway) {
+    if (inFlight('approve:' + area)) return;
+    ui.pending = null;
+    setMsg('card:' + id, null);
+    const r = await once('approve:' + area, () => api('POST', '/approve', anyway ? { area, ids: [id], anyway } : { area, ids: [id] }));
+    if (heldByQuestions(r, { area, action: 'approve-one', id })) return;
+    if (r.ok) setMsg('card:' + id, 'ok', r.data.approved && r.data.approved.length ? 'Approved. Your name is on it.' : 'It was already approved.');
+    else setMsg('card:' + id, 'err', r.network ? r.error : friendly(r));
+    render();
+    pollNow();
+  }
+
+  async function doOfficial(area, { approvedOnly = false, anyway, terms = [] } = {}) {
+    if (ui.running) return;
+    ui.pending = null;
+    setMsg('footer:' + area, null);
+    delete ui.result[area];
+    ui.running = area;
+    render();
+    const body = { area };
+    if (approvedOnly) body.approvedOnly = true;
+    if (anyway) body.anyway = anyway;
+    if (terms.length) body.terms = terms;
+    const r = await api('POST', '/official', body);
+    ui.running = null;
+    if (heldByQuestions(r, { area, action: 'official', approvedOnly, terms })) return;
+    ui.unticked.clear();
+    if (r.ok) ui.result[area] = r.data;
+    else setMsg('footer:' + area, 'err', r.network ? r.error : friendly(r));
+    render();
+    pollNow();
+  }
+
+  async function saveName() {
+    const p = ui.pending;
+    if (!p) return;
+    const name = draft('name').trim();
+    if (!name) { setMsg('name', 'err', 'Write your name first.'); render(); return; }
+    if (inFlight('name')) return;
+    const r = await once('name', () => api('POST', '/name', { name }));
+    if (!r.ok) { setMsg('name', 'err', r.network ? r.error : friendly(r)); render(); return; }
+    M.nameSaved = true;
+    M.name = name;
+    setDraft('name', '');
+    setMsg('name', null);
+    if (p.action === 'approve') return doApprove(p.area);
+    if (p.action === 'approve-one') return doApproveOne(p.area, p.id);
+    if (p.action === 'official' || p.action === 'official-approved') ui.pending = { area: p.area, action: p.action, stage: 'confirm' };
+    else { ui.pending = null; setMsg('footer:' + p.area, 'ok', 'Saved. You approve as ' + name + '.'); }
+    render();
+    pollNow();
+  }
+
+  async function saveAnswer(id) {
+    const q = questionById(id);
+    if (!q || inFlight('answer:' + id)) return;
+    const option = draft('pick:' + id);
+    const text = draft('answer:' + id).trim();
+    if (!option && !text) { setMsg('answer:' + id, 'err', 'Pick an option or write an answer first.'); render(); return; }
+    const body = { q: id };
+    if (option) body.option = option;
+    if (text) body.text = text;
+    const r = await once('answer:' + id, () => api('POST', '/answer', body));
+    if (!r.ok) { setMsg('answer:' + id, 'err', r.network ? r.error : friendly(r)); render(); return; }
+    setDraft('pick:' + id, '');
+    setDraft('answer:' + id, '');
+    setMsg('answer:' + id, 'ok', 'Your answer is saved.');
+    ui.flash = { q: id, title: q.title, area: q.area };
+    render();
+    pollNow();
+  }
+
+  async function send(actions, msgKey, onOk) {
+    if (inFlight(msgKey)) return;
+    ui.handing = true;
+    let r;
+    try { r = await once(msgKey, () => api('POST', '/send', { actions })); } finally { ui.handing = false; }
+    if (!r.ok) { setMsg(msgKey, 'err', r.network ? r.error : friendly(r)); render(); return; }
+    const offline = !!r.data.offline;
+    if (!offline && Number(r.data.seq) > ui.sentSeq) { ui.sentSeq = Number(r.data.seq); newsAt = Date.now(); }
+    if (!offline) for (const a of actions) if (a.item) addSent(a.item, a.text);
+    onOk(offline);
+    setMsg(msgKey, offline ? 'info' : 'ok', offline ? 'Claude isn’t here. This will be picked up next time.' : 'Sent to Claude.');
+    render();
+    pollNow();
+  }
+
+  function chatSend() {
+    const ctx = chatCtx(currentSel());
+    if (!ctx) return;
+    const target = chatTarget(ctx);
+    const k = 'chat:' + ctx.key;
+    const text = draft(k).trim();
+    if (isHelpCommand(text)) { openHelp(k); return; }
+    if (!target) { setMsg(k, 'err', 'Pick a requirement to leave a note on.'); render(); return; }
+    if (!text) { setMsg(k, 'err', 'Write something first.'); render(); return; }
+    send([{ type: 'discuss', item: target, text }], k, () => { setDraft(k, ''); });
+  }
+
+  function changeSend(id) {
+    const k = 'change:' + id;
+    const text = draft(k).trim();
+    if (!text) { setMsg('card:' + id, 'err', 'Write the new wording first.'); render(); return; }
+    send([{ type: 'change', item: id, text }], 'card:' + id, () => { setDraft(k, ''); ui.changing.delete(id); });
+  }
+
+  function roundSend() {
+    const r = liveRound();
+    if (!r) return;
+    const actions = [];
+    const keys = [];
+    for (const q of r.questions) {
+      if (q.status === 'answered') continue;
+      const pk = 'rpick:' + q.id;
+      const tk = 'round:' + q.id;
+      const option = draft(pk);
+      const text = draft(tk).trim();
+      if (!option && !text) continue;
+      const a = { type: 'round-answer', q: q.id };
+      if (option) {
+        a.option = option;
+        // What the page showed for it: the server refuses an option that says something else by now.
+        const o = (Array.isArray(q.options) ? q.options : []).find((x) => String(x.k) === option);
+        if (o) a.seen = String(o.text || '');
+      }
+      if (text) a.text = text;
+      actions.push(a);
+      keys.push(pk, tk);
+    }
+    if (!actions.length) { setMsg('round', 'err', 'Answer at least one question first.'); render(); return; }
+    send(actions, 'round', () => { for (const k of keys) setDraft(k, ''); });
+  }
+
+  async function agreeTerm(term) {
+    if (inFlight('term:' + term)) return;
+    const shown = waitingTerms().find((t) => t.term === term);
+    const r = await once('term:' + term, () => api('POST', '/term', shown ? { term, def: shown.def } : { term }));
+    if (!r.ok) setMsg('term:' + term, 'err', r.network ? r.error : friendly(r));
+    render();
+    pollNow();
+  }
+
+  const ACTIONS = {
+    go: (d) => { ui.pending = null; go(d.hash); },
+    'help-jump': (d) => { const el = document.getElementById('help-' + d.i); if (el) el.scrollIntoView({ block: 'start' }); },
+    expand: (d) => { if (ui.expanded.has(d.id)) ui.expanded.delete(d.id); else ui.expanded.add(d.id); render(); },
+    discuss: (d) => {
+      const ctx = chatCtx(currentSel());
+      if (ctx) ui.chatTarget[ctx.key] = d.id;
+      render();
+      focusChat();
+    },
+    'change-open': (d) => {
+      if (ui.changing.has(d.id)) ui.changing.delete(d.id); else ui.changing.add(d.id);
+      setMsg('card:' + d.id, null);
+      render();
+      const el = app.querySelector('[data-k="' + CSS.escape('change:' + d.id) + '"]');
+      if (el) el.focus();
+    },
+    'change-close': (d) => { ui.changing.delete(d.id); render(); },
+    'change-send': (d) => changeSend(d.id),
+    pick: (d) => { setDraft(d.key, draft(d.key) === d.v ? '' : d.v); render(); },
+    answer: (d) => saveAnswer(d.id),
+    approve: (d) => { if (!needName(d.area, 'approve')) { doApprove(d.area); return; } render(); focusName(); },
+    official: (d) => {
+      if (!needName(d.area, 'official')) ui.pending = { area: d.area, action: 'official', stage: 'confirm' };
+      render();
+      focusName();
+    },
+    'approve-one': (d) => { if (!needName(d.area, 'approve-one', d.id)) { doApproveOne(d.area, d.id); return; } render(); focusName(); },
+    'official-approved': (d) => {
+      if (!needName(d.area, 'official-approved')) ui.pending = { area: d.area, action: 'official-approved', stage: 'confirm' };
+      render();
+      focusName();
+    },
+    rename: (d) => { setDraft('name', M.name || ''); ui.pending = { area: d.area, action: 'rename', stage: 'name' }; render(); focusName(); },
+    'name-save': () => saveName(),
+    'pending-cancel': () => { ui.pending = null; render(); },
+    publish: () => { setMsg('publish', null); ui.pending = { action: 'publish', stage: 'confirm' }; render(); },
+    'publish-go': () => doPublish(),
+    'publish-close': () => { setMsg('publish', null); render(); },
+    pull: () => { setMsg('pull', null); ui.pending = { action: 'pull', stage: 'confirm' }; render(); },
+    'pull-go': () => doPull(),
+    'pull-close': () => { setMsg('pull', null); if (M && M.pull && !M.pull.running) ui.pullClosed = pullKey(M.pull); render(); },
+    'notice-close': () => closeNotice(),
+    'update-now': () => doUpdate(),
+    'update-close': () => { setMsg('update', null); render(); },
+    'check-now': () => checkNow(),
+    'official-go': (d) => doOfficial(d.area, {
+      approvedOnly: !!(ui.pending && ui.pending.action === 'official-approved'),
+      terms: waitingTerms().filter((t) => !ui.unticked.has(t.term)).map((t) => ({ term: t.term, def: t.def })),
+    }),
+    'tick-term': (d) => { if (ui.unticked.has(d.term)) ui.unticked.delete(d.term); else ui.unticked.add(d.term); render(); },
+    'open-anyway': () => approveAnyway(),
+    'result-close': (d) => { delete ui.result[d.area]; render(); },
+    'chat-send': () => chatSend(),
+    'round-send': () => roundSend(),
+    term: (d) => agreeTerm(d.term),
+  };
+  function focusName() {
+    const el = document.getElementById('who-input');
+    if (el) { el.focus(); el.select(); }
+  }
+
+  function pressButton(act) {
+    const b = app.querySelector('[data-act="' + act + '"]');
+    if (b && !b.disabled) b.click();
+  }
+  app.addEventListener('click', (e) => {
+    if (e.target.closest('a[href]')) return;
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || !M) return;
+    if (frozen() && !READ_ACTS.has(el.dataset.act)) return;
+    const fn = ACTIONS[el.dataset.act];
+    if (fn) { e.preventDefault(); fn(el.dataset, el); }
+  });
+  app.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (el.getAttribute && el.getAttribute('role') === 'radio' && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      el.click();
+      return;
+    }
+    if (el.dataset && el.dataset.act === 'find' && M) {
+      if (e.key === 'Escape') { ui.find = ''; render(); return; }
+      const first = e.key === 'Enter' && !e.isComposing && findRecords(ui.find)[0];
+      if (first) { e.preventDefault(); ACTIONS.go({ hash: hashOf(findSel(first)) }); return; }
+    }
+    // "/help" in the chat box opens the guide, even while Send is off.
+    if (e.key === 'Enter' && el.id === 'chat-input' && isHelpCommand(el.value)) { e.preventDefault(); openHelp(el.dataset.draft); return; }
+    // Shortcuts press the button, so they obey exactly what disables it.
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && el.id === 'chat-input') { e.preventDefault(); pressButton('chat-send'); return; }
+    if (e.key === 'Enter' && el.id === 'who-input') { e.preventDefault(); pressButton('name-save'); }
+  });
+  app.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.dataset && el.dataset.draft) setDraft(el.dataset.draft, el.value);
+    if (!e.isComposing) typedFilter(el);
+  });
+  // The find box and the glossary filter show what they find at once, but not halfway a composed letter.
+  function typedFilter(el) {
+    const key = { find: 'find', 'glossary-filter': 'glossaryFilter' }[el.dataset && el.dataset.act];
+    if (!key) return;
+    ui[key] = el.value;
+    render();
+  }
+  app.addEventListener('compositionend', (e) => typedFilter(e.target));
+  app.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset && el.dataset.actChange === 'chat-about') {
+      ui.chatTarget[el.dataset.ctx] = el.value;
+      render();
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    const s = parseHash();
+    if (ui.flash && !(s && s.kind === 'q' && s.id === ui.flash.q)) ui.flash = null;
+    if (M) render();
+  });
+  // Another tab of this page changed the typed text.
+  window.addEventListener('storage', (e) => {
+    if (e.key && e.key === storeKey) { store = { drafts: {}, sent: {} }; const k = storeKey; storeKey = null; loadStore(k.replace(/^living-spec:/, '')); render(); }
+  });
+
+  // The markdown renderer is served next to the page; it needs the token like everything else.
+  const s = document.createElement('script');
+  s.src = '/markdown.js?t=' + encodeURIComponent(TOKEN);
+  showUpdated();
+  s.onload = s.onerror = () => { poll(); };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

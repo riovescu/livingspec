@@ -1,0 +1,74 @@
+# Obsidian Bases views for the product owner. Open spec/ as the vault.
+# If your vault is the repo root instead, prefix the folder names below with "spec/".
+properties:
+  file.name:
+    displayName: Id
+  note.title:
+    displayName: What
+  note.type:
+    displayName: Kind
+  note.area:
+    displayName: Area
+  note.status:
+    displayName: Status
+  note.asked:
+    displayName: Asked
+  note.blocking:
+    displayName: Waiting on this
+  note.approver:
+    displayName: Approved by
+  note.ratified:
+    displayName: Agreed on
+  note.revised:
+    displayName: Last changed
+  note.built:
+    displayName: Ready to try since
+views:
+  - type: table
+    name: Waiting for me
+    filters:
+      or:
+        - and:
+            - file.inFolder("questions")
+            - 'status == "open"'
+        - and:
+            - file.inFolder("proposals")
+            - 'type == "requirement"'
+            - approver.isEmpty()
+    order:
+      - file.name
+      - note.title
+      - note.type
+      - note.area
+      - note.blocking
+      - note.asked
+  - type: table
+    name: Approved, not yet official
+    filters:
+      and:
+        - file.inFolder("proposals")
+        - 'type == "requirement"'
+        - not:
+            - approver.isEmpty()
+    order:
+      - file.name
+      - note.title
+      - note.area
+      - note.approver
+  - type: table
+    name: Agreed requirements
+    filters:
+      and:
+        - file.inFolder("records")
+        - 'type == "requirement"'
+        - 'status == "agreed"'
+    groupBy:
+      property: note.area
+      direction: ASC
+    order:
+      - file.name
+      - note.title
+      - note.approver
+      - note.ratified
+      - note.revised
+      - note.built

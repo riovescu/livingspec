@@ -1,0 +1,126 @@
+# Living Spec
+
+Living Spec keeps a product specification as small agreed records in Git. Product owners and developers review requirements and decisions; tools validate the records, resolve their links, and generate readable views. Named features connect the relevant agreements, open questions, owners and tracker work items without duplicating the specification.
+
+Living Spec 0.21.0 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
+
+## Install in Claude Code
+
+Run these commands in your terminal:
+
+```sh
+claude plugin marketplace add riovescu/livingspec
+claude plugin install living-spec@living-spec-marketplace
+```
+
+Or run the corresponding slash commands inside Claude Code:
+
+```text
+/plugin marketplace add riovescu/livingspec
+/plugin install living-spec@living-spec-marketplace
+```
+
+Start a new Claude Code session, or reload plugins when prompted. In your product repository, use `/living-spec:init` to initialize the shared specification. The marketplace is named `living-spec-marketplace`; the plugin namespace is `living-spec`.
+
+For a reproducible installation pinned to the first release, add `riovescu/livingspec#v0.21.0` instead. For team installation, use `claude plugin install living-spec@living-spec-marketplace --scope project`; each collaborator installs the plugin on their own machine.
+
+## Requirements
+
+Node.js 18 or later runs the CLI, hooks and local page. Git provides shared review history and repository operations. Claude Code is required only for the Claude plugin workflows. There are no runtime npm dependencies.
+
+## Use the CLI without Claude
+
+Clone the repository and install its local tarball:
+
+```sh
+git clone https://github.com/riovescu/livingspec.git
+cd livingspec
+node bin/living-spec.js --help
+npm pack
+npm install -g ./raitec-living-spec-0.21.0.tgz
+living-spec --help
+```
+
+The local package name is `@raitec/living-spec`. It is not published to the npm registry. `private: true` intentionally disables registry publishing; it does not restrict the MIT license or GitHub plugin distribution.
+
+## Start in an existing project
+
+```sh
+living-spec init /path/to/existing/project --json
+cd /path/to/existing/project
+living-spec features create F-REPORT-EXPORT --title 'Export a report' --owner Alice --product-owner Bob --json
+living-spec features show F-REPORT-EXPORT --json
+living-spec features build
+living-spec index
+living-spec features check
+living-spec index --check
+```
+
+Fill in `spec/CORE.md` and `spec/GLOSSARY.md`. Edit `spec/features/F-REPORT-EXPORT.json` to link requirements, decisions, questions and tracker work items. Review the generated files and commit the intended changes.
+
+`init` uses the bundled initializer. Other commands execute the project's `spec/tools/` scripts copied by `init`, preserving that project's tooling version. They refuse to run outside an initialized project and never fall back to the package scaffold.
+
+Use `--cwd /path/to/project` before or after a command to select its starting directory; project discovery walks upward to `spec/records/`. The `features` and `ui` commands also accept an explicit tool-specific `--root`. Wrapper `--help`, including command help, is side-effect-free.
+
+Initialization writes `.claude/rules/spec.md` and an import block in `CLAUDE.md`. It refreshes tooling and templates but preserves project-owned records and feature metadata. Compare `.claude/rules/spec.md.new` if your rules were customized; see [migration](docs/migration.md).
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `init` | Initialize or refresh an existing project; supports `--json`. |
+| `index` | Validate records and build `spec/INDEX.md`; `--check` validates without writing. |
+| `features` | `create`, `list`, `show`, `build` or `check` named feature metadata and views. |
+| `governing`, `impact`, `repos` | Find governing records, inspect record dependencies and locate named repositories. |
+| `new-proposal`, `new-question` | Create drafts for human review. |
+| `ratify`, `built` | Ratify an approved proposal or mark a confirmed delivered requirement. |
+| `ui` | Open the local review page; `url`, `help` and `stop` manage it. |
+| `comments`, `sources` | Inspect review threads and source evidence. |
+
+Arguments are forwarded to existing JavaScript tools. `index` maps to `build-index.js`; other project commands retain their tool names. Existing commands such as `node spec/tools/features.js show F-REPORT-EXPORT --json` remain compatible. The [project guide](scaffold/spec/README.md) documents the record format and tool options.
+
+## Records and features
+
+`spec/records/` holds agreed requirements (`REQ-`), decisions (`DEC-`) and constraints (`CON-`). Proposals and questions remain separate. Requirements need the product owner's approval before ratification. An `approver` name records intent, not authenticated identity; use the person's commit or reviewed pull request as evidence.
+
+Named features are coordination metadata, independent of a record's `area`. They link to canonical records rather than repeat statements or add an approval lifecycle. Tracker statuses stay in the tracker. Missing and superseded links remain visible as warnings. Only existing open linked questions are feature blockers; answered questions remain visible without blocking.
+
+`features build` generates `spec/FEATURES.md` and `spec/feature-views/`. Do not edit generated views by hand. `features check` fails on invalid metadata or missing, stale or obsolete generated views. `base_spec_sha` is informational; it does not detect stale context automatically.
+
+## Local review page
+
+```sh
+living-spec ui
+living-spec ui url
+living-spec ui stop
+```
+
+The page listens on loopback only; there is no hosted app. Answers, approvals and notes can be recorded without Claude. **Make official** commits the changes it makes; other review edits remain uncommitted. Live chat requires an active Claude session. The page token is a guardrail, not an authentication security boundary. Never expose the page through remote forwarding or a public proxy.
+
+## Develop and verify
+
+```sh
+npm test
+npm run check
+npm run check:release
+npm run demo
+npm run smoke
+```
+
+Tests use the cross-platform runner `node scripts/test.js`; package checks use `node scripts/check-package.js`. The release check validates license and repository metadata for GitHub plugin distribution. It does not authorize npm publication.
+
+The demo uses [synthetic report-export fixtures](examples/report-export/) in a temporary directory and does not change an existing project. `npm run smoke` packs the actual tarball, installs it into a temporary prefix, checks installed CLI/JSON output and runs the installed demo; it never publishes or uses your normal global prefix.
+
+The [CI workflow](https://github.com/riovescu/livingspec/releases/download/v0.21.0/ci.yml) is supplied as a release asset. Add it at `.github/workflows/ci.yml` to enable the Ubuntu/Windows and Node 18/22/24 matrix. The publication connector cannot write workflow files, so automatic CI is not enabled in the initial repository.
+
+Validate plugin components with `claude plugin validate .`. GitHub distribution makes this a custom marketplace, not an entry in Anthropic's official marketplace or a claude.ai upload. The CLI's `bin/` directory is supported by Claude Code but is incompatible with claude.ai directory submission. A live interview still requires a configured Claude Code session.
+
+## Contribute and report issues
+
+Use [GitHub issues](https://github.com/riovescu/livingspec/issues) for bugs and suggestions, and submit pull requests under the project's MIT license. See [contributing](CONTRIBUTING.md) and [security](SECURITY.md) before sharing logs or reporting vulnerabilities. Never publish real product records, credentials or confidential sources in this repository.
+
+## Scope and provenance
+
+The extraction is based on P2 commit `8993646` from `raitec-software/raitec-claude-plugins`, whose Living Spec module was 0.20.0. That work was not merged into the source repository's 0.19.0 main baseline at extraction. Full parent-repository history and internal documentation are not included. Author and inspiration credits are retained in [NOTICE](NOTICE.md).
+
+This release adds packaging and a CLI, not an agent-neutral workflow engine. It adds no lifecycle orchestrator, architect/tester agents, tracker synchronization or automatic stale-context repair. See [architecture](docs/architecture.md), [migration](docs/migration.md) and [module history](CHANGELOG.md).

@@ -1,0 +1,12 @@
+{
+  "id": "F-EXAMPLE",
+  "title": "Feature title",
+  "owner": "Implementation owner",
+  "product_owner": "Product owner",
+  "requirements": [],
+  "decisions": [],
+  "constraints": [],
+  "proposals": [],
+  "open_questions": [],
+  "work_items": []
+}

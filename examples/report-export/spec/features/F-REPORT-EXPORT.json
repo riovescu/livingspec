@@ -1,0 +1,15 @@
+{
+  "id": "F-REPORT-EXPORT",
+  "title": "Export the selected report to PDF",
+  "owner": "Alice",
+  "product_owner": "Bob",
+  "requirements": ["REQ-001"],
+  "decisions": ["DEC-001"],
+  "constraints": ["CON-001"],
+  "proposals": ["P-001"],
+  "open_questions": ["Q-001"],
+  "work_items": [
+    {"id": "WEB-1", "repository": "web-client", "owner": "Alice", "title": "Report export action", "url": "https://tracker.example/tasks/WEB-1"},
+    {"id": "API-1", "repository": "backend", "owner": "Developer", "title": "Report export endpoint", "url": "https://tracker.example/tasks/API-1"}
+  ]
+}

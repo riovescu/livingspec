@@ -1,0 +1,12 @@
+{
+  "name": "living-spec-marketplace",
+  "description": "Living Spec: product agreements and feature collaboration in Git.",
+  "owner": { "name": "Radu" },
+  "plugins": [
+    {
+      "name": "living-spec",
+      "source": "./",
+      "description": "Keep product agreements as reviewed records, with feature identities, human approvals and a local product-owner interface."
+    }
+  ]
+}

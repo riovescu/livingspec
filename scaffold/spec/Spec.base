@@ -1,0 +1,89 @@
+# Obsidian Bases views over the spec. Open spec/ as the vault.
+# If your vault is the repo root instead, change "records" and "proposals"
+# below to "spec/records" and "spec/proposals".
+properties:
+  file.name:
+    displayName: Id
+  note.title:
+    displayName: Title
+  note.type:
+    displayName: Type
+  note.area:
+    displayName: Area
+  note.governs:
+    displayName: Governs
+  note.implements:
+    displayName: Implements
+  note.depends-on:
+    displayName: Depends on
+  note.supersedes:
+    displayName: Supersedes
+  note.superseded-by:
+    displayName: Superseded by
+  note.amends:
+    displayName: Amends
+  note.conflicts-with:
+    displayName: Conflicts with
+  note.ratified:
+    displayName: Ratified
+  note.revised:
+    displayName: Revised
+views:
+  - type: table
+    name: Open proposals
+    filters:
+      and:
+        - file.inFolder("proposals")
+    order:
+      - file.name
+      - note.title
+      - note.type
+      - note.area
+      - note.implements
+      - note.depends-on
+      - note.supersedes
+      - note.amends
+      - note.conflicts-with
+  - type: table
+    name: Agreed by area
+    filters:
+      and:
+        - file.inFolder("records")
+        - 'status == "agreed"'
+    groupBy:
+      property: note.area
+      direction: ASC
+    order:
+      - file.name
+      - note.title
+      - note.type
+      - note.implements
+      - note.depends-on
+      - note.governs
+      - note.ratified
+      - note.revised
+  - type: table
+    name: Superseded
+    filters:
+      and:
+        - file.inFolder("records")
+        - 'status == "superseded"'
+    order:
+      - file.name
+      - note.title
+      - note.superseded-by
+      - note.ratified
+  - type: table
+    name: No tests
+    filters:
+      and:
+        - file.inFolder("records")
+        - 'status == "agreed"'
+        - not:
+            - file.hasProperty("tests")
+    order:
+      - file.name
+      - note.title
+      - note.type
+      - note.area
+      - note.governs

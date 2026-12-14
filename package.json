@@ -1,0 +1,26 @@
+{
+  "name": "@raitec/living-spec",
+  "version": "0.21.0",
+  "description": "Versioned product agreements, feature workspaces and team handoffs in Git, with a CLI and a Claude Code plugin.",
+  "private": true,
+  "license": "MIT",
+  "author": "Radu",
+  "homepage": "https://github.com/riovescu/livingspec#readme",
+  "repository": { "type": "git", "url": "https://github.com/riovescu/livingspec.git" },
+  "bugs": { "url": "https://github.com/riovescu/livingspec/issues" },
+  "engines": { "node": ">=18" },
+  "bin": { "living-spec": "bin/living-spec.js" },
+  "files": [
+    "bin/", ".claude-plugin/", "agents/", "hooks/", "skills/", "scripts/", "scaffold/",
+    "examples/", "docs/", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md", "LICENSE"
+  ],
+  "scripts": {
+    "test": "node scripts/test.js",
+    "check": "node scripts/check-package.js",
+    "check:release": "node scripts/check-package.js --release",
+    "demo": "node scripts/demo.js",
+    "smoke": "node scripts/package-smoke.js",
+    "prepack": "node scripts/check-package.js"
+  },
+  "keywords": ["living-spec", "product-specification", "requirements", "claude-code-plugin", "git", "feature-workspace"]
+}
