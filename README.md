@@ -2,7 +2,7 @@
 
 Living Spec keeps a product specification as small agreed records in Git. Product owners and developers review requirements and decisions; tools validate the records, resolve their links, and generate readable views. Named features connect the relevant agreements, open questions, owners and tracker work items without duplicating the specification.
 
-Living Spec 0.21.0 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
+Living Spec 0.21.1 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
 
 ## Install in Claude Code
 
@@ -22,7 +22,7 @@ Or run the corresponding slash commands inside Claude Code:
 
 Start a new Claude Code session, or reload plugins when prompted. In your product repository, use `/living-spec:init` to initialize the shared specification. The marketplace is named `living-spec-marketplace`; the plugin namespace is `living-spec`.
 
-For a reproducible installation pinned to the first release, add `riovescu/livingspec#v0.21.0` instead. For team installation, use `claude plugin install living-spec@living-spec-marketplace --scope project`; each collaborator installs the plugin on their own machine.
+For a reproducible installation pinned to this release, add `riovescu/livingspec#v0.21.1` instead. For team installation, use `claude plugin install living-spec@living-spec-marketplace --scope project`; each collaborator installs the plugin on their own machine.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ git clone https://github.com/riovescu/livingspec.git
 cd livingspec
 node bin/living-spec.js --help
 npm pack
-npm install -g ./raitec-living-spec-0.21.0.tgz
+npm install -g ./raitec-living-spec-0.21.1.tgz
 living-spec --help
 ```
 
@@ -111,7 +111,7 @@ Tests use the cross-platform runner `node scripts/test.js`; package checks use `
 
 The demo uses [synthetic report-export fixtures](examples/report-export/) in a temporary directory and does not change an existing project. `npm run smoke` packs the actual tarball, installs it into a temporary prefix, checks installed CLI/JSON output and runs the installed demo; it never publishes or uses your normal global prefix.
 
-The [CI workflow](https://github.com/riovescu/livingspec/releases/download/v0.21.0/ci.yml) is supplied as a release asset. Add it at `.github/workflows/ci.yml` to enable the Ubuntu/Windows and Node 18/22/24 matrix. The publication connector cannot write workflow files, so automatic CI is not enabled in the initial repository.
+The [CI workflow](https://github.com/riovescu/livingspec/releases/download/v0.21.1/ci.yml) is supplied as a release asset. Add it at `.github/workflows/ci.yml` to enable the Ubuntu/Windows and Node 18/22/24 matrix. The publication connector cannot write workflow files, so automatic CI is not enabled in the initial repository.
 
 Validate plugin components with `claude plugin validate .`. GitHub distribution makes this a custom marketplace, not an entry in Anthropic's official marketplace or a claude.ai upload. The CLI's `bin/` directory is supported by Claude Code but is incompatible with claude.ai directory submission. A live interview still requires a configured Claude Code session.
 
@@ -119,8 +119,10 @@ Validate plugin components with `claude plugin validate .`. GitHub distribution 
 
 Use [GitHub issues](https://github.com/riovescu/livingspec/issues) for bugs and suggestions, and submit pull requests under the project's MIT license. See [contributing](CONTRIBUTING.md) and [security](SECURITY.md) before sharing logs or reporting vulnerabilities. Never publish real product records, credentials or confidential sources in this repository.
 
-## Scope and provenance
+## Credits
 
-The extraction is based on P2 commit `8993646` from `raitec-software/raitec-claude-plugins`, whose Living Spec module was 0.20.0. That work was not merged into the source repository's 0.19.0 main baseline at extraction. Full parent-repository history and internal documentation are not included. Author and inspiration credits are retained in [NOTICE](NOTICE.md).
+Living Spec is developed by Radu. Its interview workflow is inspired by Matt Pocock's [grill-me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md), which clarifies ideas through rounds of questions. The local browser interview experience is inspired by [grill-with-ui](https://github.com/jasonku09/grill-with-ui) by `jasonku09`. See [NOTICE](NOTICE.md) for the full acknowledgments.
+
+## Scope
 
 This release adds packaging and a CLI, not an agent-neutral workflow engine. It adds no lifecycle orchestrator, architect/tester agents, tracker synchronization or automatic stale-context repair. See [architecture](docs/architecture.md), [migration](docs/migration.md) and [module history](CHANGELOG.md).

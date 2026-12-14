@@ -126,6 +126,8 @@ The spec says what is agreed; it does not plan or build. It works alongside a bu
 
 Three ideas in this scaffold come from that set: interviewing by decision tree in small rounds until no branch is left, recording a technical decision only when it is hard to reverse, surprising and a real trade-off, and framing questions for someone else with why they are asked and permission to say "I don't know".
 
+The interview approach is inspired specifically by Matt Pocock's [grill-me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md). The local browser interview experience is inspired by [grill-with-ui](https://github.com/jasonku09/grill-with-ui) by `jasonku09`, including question cards, per-question discussion and submitting answers to an agent.
+
 ## The loop
 
 **Claude proposes.** When work turns up a gap, a contradiction or a new decision, Claude writes `spec/proposals/P-NNN.md` and tells you. It carries on with work the proposal does not affect.

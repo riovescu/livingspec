@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 — credits and documentation · 2026-12-14
+
+Simplify authorship and distribution documentation. Add explicit credits to Matt Pocock's `grill-me` for the interview approach and to `jasonku09`'s `grill-with-ui` for the local browser interview experience, in README, NOTICE and the scaffold guide. No runtime behavior or specification format changes.
+
 ## 0.21.0 — standalone release · 2026-12-14
 
 Extract Living Spec into its own repository without the private parent marketplace or product history. Preserve the `living-spec` plugin namespace and the existing scaffold, skills, agent, hooks and per-project tools. Add a root marketplace, an independently packaged CLI and synchronized package/plugin versions.

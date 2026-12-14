@@ -1,8 +1,8 @@
 # Migrate to the standalone package
 
-Living Spec 0.21.0 packages the existing module as `@raitec/living-spec` with a Node CLI and a root Claude marketplace. The specification format remains compatible. Migration should refresh tooling, preserve project data, and verify the new installation before removing the old plugin.
+Living Spec 0.21.1 packages the module as `@raitec/living-spec` with a Node CLI and a root Claude marketplace. The specification format remains compatible. Migration should refresh tooling, preserve project data, and verify the new installation before removing the old plugin.
 
-The extraction starts from P2's Living Spec 0.20.0 at commit `8993646` in the private `raitec-software/raitec-claude-plugins` repository. That work was not merged into the source repository's 0.19.0 main baseline. Version 0.21.0 is the first extracted package version, not a claim that the source repository released or merged P2. Private parent-repository history, internal documentation, and confidential product data are excluded.
+The standalone package preserves existing agreed records and feature metadata. Migration changes the distribution and tooling, not your product's specification or approval history.
 
 The extracted code is licensed under the [MIT License](../LICENSE) and distributed as the `living-spec` Claude Code plugin through [riovescu/livingspec](https://github.com/riovescu/livingspec). The npm package intentionally remains `private: true` to block npm registry publication. Local tarball installation remains available.
 
@@ -30,7 +30,7 @@ npm test
 npm run check
 npm run check:release
 npm pack
-npm install -g ./raitec-living-spec-0.21.0.tgz
+npm install -g ./raitec-living-spec-0.21.1.tgz
 living-spec --help
 ```
 
