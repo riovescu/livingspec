@@ -1,6 +1,10 @@
 # Living Spec
 
-Living Spec keeps a product specification as small agreed records in Git. Product owners and developers review requirements and decisions; tools validate the records, resolve their links, and generate readable views. Named features connect the relevant agreements, open questions, owners and tracker work items without duplicating the specification.
+Living Spec gives your team and its AI agents a **shared product memory**: what the product should do, why decisions were made, and what is still unresolved.
+
+Product decisions get scattered across chats, tickets and individual agent sessions. Context is lost at handoffs. Teams repeat the same discussions, and different people implement the same feature against different assumptions.
+
+Living Spec keeps reviewed requirements and technical decisions in Git, together with their reasoning. Each feature connects those agreements to its owners, open questions and work items. Product owners, architects, developers and testers can work from the same versioned context—and give their agents that context too. People stay in control of approvals.
 
 Living Spec 0.21.1 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
 
