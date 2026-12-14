@@ -6,7 +6,23 @@ Product decisions get scattered across chats, tickets and individual agent sessi
 
 Living Spec keeps reviewed requirements and technical decisions in Git, together with their reasoning. Each feature connects those agreements to its owners, open questions and work items. Product owners, architects, developers and testers can work from the same versioned context—and give their agents that context too. People stay in control of approvals.
 
+It speaks to a PM or product owner in the language of the product: users, business rules and outcomes. With a developer, it uses technical language: code, architecture and tests. The shared context connects their work without mixing who decides what the product should do with who decides how to build it.
+
 Living Spec 0.21.1 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
+
+## Role-aware language and clear responsibilities
+
+The person's role and the current workflow shape the conversation. In the product-owner interview, Living Spec discusses what users experience and translates technical trade-offs into product consequences. In development work, it uses the governing requirements and technical records to discuss implementation. It adapts the explanation while preserving the agreed meaning.
+
+| Role | Language of the conversation | Responsibility |
+| --- | --- | --- |
+| PM acting as product owner / product owner | User workflows, business rules, priorities, outcomes and acceptance criteria. | Decide what the product should do and approve requirements. |
+| Architect / developer | Architecture, interfaces, implementation, constraints, trade-offs and tests. | Decide how to implement the agreed behavior and document technical decisions. |
+| Tester | Acceptance criteria, test scenarios, edge cases and evidence. | Check behavior against the agreed requirements and report gaps or defects. |
+
+For example, a product owner is asked, "Should users be able to keep working while their report is being prepared?" A developer discusses how to run the export in the background and handle failures. The technical conversation serves the product decision; it does not replace it.
+
+The current protocol defines two ownership layers: requirements belong to the product owner; technical decisions and constraints belong to the developer. Teams can divide technical work between architects and developers, with testers supplying verification evidence. A technical choice that changes user-visible behavior goes back to the product owner as a requirement question. Agents help clarify and propose; they do not take over human approvals. These are collaboration and review rules, not authenticated role-based access controls.
 
 ## Install in Claude Code
 
