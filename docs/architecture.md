@@ -1,12 +1,12 @@
 # Living Spec architecture
 
-Living Spec 0.21.1 combines the dependency-free record tools, project scaffold, Node CLI and Claude Code adapter in one distribution. Packaging and access to commands do not replace the specification model.
+Living Spec 0.22.0 combines the dependency-free record tools, project scaffold, Node CLI and Claude Code adapter in one distribution. Packaging and access to commands do not replace the specification model.
 
 ## Distribution
 
 Living Spec combines the record tools, named feature metadata, local review page and Claude Code adapter in one distribution. Product specifications and local session state belong to each consuming project and are not included in the package.
 
-The package is named `@raitec/living-spec`, and the Claude Code plugin is named `living-spec`. Package and plugin versions are 0.21.1. It requires Node.js 18 or later and has no runtime dependencies. The code is licensed under the [MIT License](../LICENSE) and distributed through the public [riovescu/livingspec](https://github.com/riovescu/livingspec) repository.
+The package is named `@raitec/living-spec`, and the Claude Code plugin is named `living-spec`. Package and plugin versions are 0.22.0. It requires Node.js 18 or later and has no runtime dependencies. The code is licensed under the [MIT License](../LICENSE) and distributed through the public [riovescu/livingspec](https://github.com/riovescu/livingspec) repository.
 
 The npm package intentionally remains `private: true` to block npm registry publication. Local npm tarball installation is supported; the package is not published to the npm registry. `npm run check:release` validates MIT licensing, the `LICENSE` file, and repository metadata for the GitHub plugin release without requiring `private: false`. Npm registry publication requires separate authorization.
 

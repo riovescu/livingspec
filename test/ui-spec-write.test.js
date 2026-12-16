@@ -188,7 +188,7 @@ function templateProposal(id, area) {
     .replace('id: P-000', `id: ${id}`)
     .replace(/^title: .*$/m, 'title: Staff can publish a page')
     .replace(/^area: TODO$/m, `area: ${area}`)
-    .replace(/^TODO /gm, 'Filled in: ');
+    .replace(/\bTODO /g, 'Filled in: ');
 }
 function templateQuestion(id, area) {
   return fs.readFileSync(path.join(TEMPLATES, 'question.md'), 'utf8').replace(/\r\n/g, '\n')

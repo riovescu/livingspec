@@ -22,6 +22,7 @@ Read `spec/CORE.md`, `spec/GLOSSARY.md` and every agreed record in full. Look fo
 - **Contradictions**: two agreed records that cannot both hold, or a record that contradicts CORE. This is the most serious finding; put it first.
 - **Stale records**: `governs` globs that match no files, `tests` that no longer exist, statements the code plainly does not implement. Check with Glob and Grep rather than guessing. A glob that starts with a name (`backend:api/**`) is about another repository: `node spec/tools/repos.js` says where it is on this computer, and one that is not here cannot be judged stale.
 - **Unverifiable records**: a statement nobody could check, or a record with no Acceptance and no tests.
+- **Requirements with no use case**: a requirement whose Acceptance has no `### ` use case, or only a pointer to another document. `node spec/tools/features.js show <F-id>` marks them "no use cases". Older requirements have free-text Acceptance: list them, do not treat them as broken.
 - **Gaps**: areas of the code with substantial behaviour and no governing record. `node spec/tools/governing.js <file>` shows coverage for a file.
 - **Missing links**: a decision whose text plainly serves a requirement, or builds on another decision, without saying so in `implements` or `depends-on`. The impact analysis is only as good as these edges.
 - **Old proposals and questions**: anything in `spec/proposals/` or `spec/questions/` that has sat undecided. List them with their age from `git log`, and say which are waiting for the product owner.

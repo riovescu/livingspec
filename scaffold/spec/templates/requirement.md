@@ -22,7 +22,14 @@ TODO What problem this solves for that person, and what happens today without it
 
 ## Acceptance
 
-TODO Two or three concrete examples: a situation, what the person does, what they see. Include the awkward case, not only the happy one.
+TODO Two or three use cases, each under its own heading in this form. Include the awkward case, not only the happy one. Delete this line.
+
+### TODO a short name for the use case
+
+- Who: TODO the person or role
+- Situation: TODO what is true before they start
+- Action: TODO what they do
+- Result: TODO what they see
 
 ## Out of scope
 

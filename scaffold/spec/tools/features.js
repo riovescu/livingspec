@@ -131,7 +131,7 @@ function canonicalIndex(root, directory) {
           put(fallbackId, { file, error: 'missing or malformed canonical frontmatter/id' });
           continue;
         }
-        put(parsed.meta.id, { file, meta: parsed.meta });
+        put(parsed.meta.id, { file, meta: parsed.meta, useCases: parsed.meta.type === 'requirement' ? useCases(parsed.body) : [] });
         if (parsed.meta.id !== fallbackId) {
           // A metadata ID still resolves to its real file, but a filename-only reference is dangling.
           if (!index.has(fallbackId)) put(fallbackId, { file, error: `canonical file declares ID ${parsed.meta.id}, not ${fallbackId}` });
@@ -140,6 +140,23 @@ function canonicalIndex(root, directory) {
     }
     return { index };
   } catch (error) { return { index, error: `cannot read spec/${directory}: ${error.message}` }; }
+}
+
+// "### <title>" blocks inside "## Acceptance": one use case each, with its "- Who:" line when present.
+// Only the title and the actor are read; the steps stay in the canonical file.
+function useCases(body) {
+  const found = [];
+  let inside = false;
+  for (const line of String(body || '').split(/\r?\n/)) {
+    const section = /^## (.*)$/.exec(line);
+    if (section) { inside = section[1].trim() === 'Acceptance'; continue; }
+    if (!inside) continue;
+    const head = /^### (.+)$/.exec(line);
+    if (head) { found.push({ title: head[1].trim(), who: '' }); continue; }
+    const who = /^[-*]\s+\**Who\**\s*:\**\s*(.+)$/i.exec(line);
+    if (who && found.length && !found[found.length - 1].who) found[found.length - 1].who = who[1].trim();
+  }
+  return found;
 }
 
 function dateString(value) {
@@ -176,6 +193,7 @@ function resolveFeature(root, metadata, file, indexes) {
       const link = { id, title: meta.title, status, file: relative(root, entry.file), missing: false };
       if (typeof meta.area === 'string' && meta.area.trim()) areas.add(meta.area.trim());
       else if (meta.area && typeof meta.area !== 'string') warn(`${id}: malformed area; expected a string`);
+      if (meta.type === 'requirement') link.use_cases = entry.useCases;
       if (kind.type === 'requirement') link.built = dateString(meta.built) && lib.isBuilt(meta) ? meta.built : '';
       if (key === 'open_questions') {
         link.blocking = typeof meta.blocking === 'string' ? meta.blocking : '';
@@ -288,6 +306,14 @@ function renderFeature(feature) {
     lines.push('', `## ${heading}`, '');
     if (!(feature[key] || []).length) lines.push('_None._');
     else for (const link of feature[key]) lines.push(linkLine(link, from));
+  }
+  // Titles only: the steps of a use case are read in the requirement, never copied here.
+  lines.push('', '## Use cases — titles from the Acceptance of each requirement', '');
+  const withCases = [...(feature.requirements || []), ...(feature.proposals || [])].filter((link) => !link.missing && link.use_cases);
+  if (!withCases.length) lines.push('_None._');
+  for (const link of withCases) {
+    lines.push(`- ${specLink(from, link.file, `${link.id} — ${link.title}`)} · status: ${text(link.status)}${link.use_cases.length ? '' : ' · no use cases'}`);
+    for (const item of link.use_cases) lines.push(`  - ${text(item.title)}${item.who ? ` · who: ${text(item.who)}` : ''}`);
   }
   lines.push('', '## Work items — coordination only', '');
   if (!(feature.work_items || []).length) lines.push('_None._');

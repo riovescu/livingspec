@@ -90,6 +90,8 @@ node spec/tools/build-index.js
 
 `show` resolves the links from the current files without writing. `build` generates `spec/FEATURES.md` and one Markdown view per feature in `spec/feature-views/`. `check` (or `--check`) changes nothing and fails when metadata is invalid or generated views are missing or stale. Missing references and superseded records are visible warnings; they are never silently removed from metadata. Only existing open linked questions are blockers: an answered question stays visible but no longer blocks. The tools never fetch a tracker or infer implementation status from task metadata.
 
+Each view also has a **Use cases** section. It lists, under each linked requirement and requirement proposal, the `### ` headings inside its `## Acceptance` section, with the `- Who:` line when there is one. A requirement without such a heading is marked "no use cases". The steps of a use case are not copied: follow the link to read them.
+
 The local page reads metadata directly, so no build is needed to see current features there. **Features** opens the named read-only views with owners, linked records, questions and work items. **Areas** keeps the existing requirement grouping and approval flow. Follow a requirement or question to its normal page to read, discuss or answer it. A feature has no new approval or chat scope. `INDEX.md` also lists named features as coordination pointers, outside the agreed records.
 
 Commit feature metadata with the team, and regenerate the Markdown views when its links or referenced records change. Init preserves all your feature JSON files and refreshes generated views when features exist. No database, new dependency or tracker integration is required.

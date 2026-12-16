@@ -206,7 +206,8 @@ In page mode the product owner answers a question on the page, which writes the 
 1. Interview, in rounds, until no branch is left and you can state who it is for, what they can do, why it matters, and two or three concrete examples including an awkward one.
 2. Check it against the existing requirements. If it contradicts one, tell them in plain words which, and ask whether the new one replaces it, refines it, or whether they would like to rethink.
 3. Create it: `node spec/tools/new-proposal.js "<title>" --type requirement --area <area>`, then fill in the file. The title says what the user can do. No code or system internals anywhere in it. Use `amends` to refine an agreed requirement, `supersedes` to replace one.
-4. Read the finished requirement back to them in full and ask whether it says what they mean. Fix it until it does.
+4. Write each example as a use case under `## Acceptance`: a `### <short name>` heading, then four lines, `- Who:`, `- Situation:`, `- Action:`, `- Result:`. One use case is one path through the product; a second path is a second use case. Write the text of the use case in the requirement itself: a pointer to a source or another document is not a use case. A use case that crosses several requirements belongs to a requirement of its own, with the others in `depends-on`. The feature view lists the use cases by these headings.
+5. Read the finished requirement back to them in full and ask whether it says what they mean. Fix it until it does.
 
 ## Approving
 

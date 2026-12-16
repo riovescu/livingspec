@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0 — use cases in requirements · 2026-12-17
+
+**Use cases in requirements.** The Acceptance of a requirement is now written as use cases: a `### <short name>` heading, then `- Who:`, `- Situation:`, `- Action:` and `- Result:`. The requirement template has the form, the interview skill writes it (and ingest through it), and consolidate lists requirements that have none. `features.js` reads the headings: `show` and `build` add a **Use cases** section to each feature view, with the titles and the actor under each requirement and requirement proposal, and "no use cases" where there are none; `show --json` has them as `use_cases` on each requirement link. Only titles are listed: the steps stay in the requirement. Free-text Acceptance still passes every check. Generated feature views change, so run `node spec/tools/features.js build` after updating the tools.
+
 ## 0.21.1 — credits and documentation · 2026-12-14
 
 Simplify authorship and distribution documentation. Add explicit credits to Matt Pocock's `grill-me` for the interview approach and to `jasonku09`'s `grill-with-ui` for the local browser interview experience, in README, NOTICE and the scaffold guide. No runtime behavior or specification format changes.

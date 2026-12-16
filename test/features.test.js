@@ -754,3 +754,24 @@ test('CLI build/check/--check have nonzero diagnostics for stale or invalid inpu
     assert.deepEqual(snapshot(root), before);
   }
 });
+
+test('use cases are the ### headings inside Acceptance, listed by title under each requirement and proposal', (t) => {
+  const root = repo(t);
+  const body = ['## Statement', '', 'Staff can export.', '', '### Not a use case', '', '## Acceptance', '',
+    '### Export one report', '', '- Who: Staff member', '- Situation: one report is open', '- Action: they press Export', '- Result: a file downloads', '',
+    '### Export [twice](x)', '', '- **Who:** Manager', '- Who: ignored second line', '',
+    '## Out of scope', '', '### Also not a use case', ''].join('\n');
+  put(root, 'records', record('REQ-001', 'requirement', 'ops', { body }));
+  put(root, 'records', record('DEC-001', 'decision', 'ops', { body }));
+  put(root, 'proposals', requirement('P-001', 'ops'));
+  putFeature(root, metadata('F-ALPHA', { requirements: ['REQ-001'], decisions: ['DEC-001'], proposals: ['P-001'] }));
+  const f = readFeatures(root).features[0];
+  assert.deepEqual(f.requirements[0].use_cases, [{ title: 'Export one report', who: 'Staff member' }, { title: 'Export [twice](x)', who: 'Manager' }]);
+  assert.deepEqual(f.proposals[0].use_cases, [], 'free-text Acceptance is valid and has no use cases');
+  assert.ok(!Object.hasOwn(f.decisions[0], 'use_cases'), 'only requirements have use cases');
+  assert.deepEqual(f.warnings, []);
+  const section = renderFeature(f).split('## Use cases')[1].split('## Work items')[0];
+  assert.ok(section.includes('](../records/REQ-001.md) · status: agreed\n  - Export one report · who: Staff member\n  - Export \\[twice\\]\\(x\\) · who: Manager\n'), section);
+  assert.ok(section.includes('](../proposals/P-001.md) · status: proposed · no use cases\n'), section);
+  assert.doesNotMatch(section, /DEC-001|Not a use case|they press Export/, 'steps and other sections are never copied');
+});
