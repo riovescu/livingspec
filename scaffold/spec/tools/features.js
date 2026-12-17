@@ -396,9 +396,10 @@ function buildViews(root = lib.DEFAULT_ROOT, { check = false } = {}) {
     fs.mkdirSync(path.join(root, 'spec', 'feature-views'), { recursive: true });
     for (const change of changes) {
       // Exclusive creation and O_NOFOLLOW defend final-component symlinks as well as preflight.
-      const flags = change.exists ? fs.constants.O_WRONLY | fs.constants.O_TRUNC | (fs.constants.O_NOFOLLOW || 0) : 'wx';
+      // Truncate after opening: Windows refuses O_TRUNC without O_CREAT (EINVAL).
+      const flags = change.exists ? fs.constants.O_RDWR | (fs.constants.O_NOFOLLOW || 0) : 'wx';
       const fd = fs.openSync(change.file, flags);
-      try { fs.writeFileSync(fd, change.content, 'utf8'); } finally { fs.closeSync(fd); }
+      try { if (change.exists) fs.ftruncateSync(fd, 0); fs.writeFileSync(fd, change.content, 'utf8'); } finally { fs.closeSync(fd); }
     }
     for (const item of obsolete) {
       // Recheck ownership immediately before cleanup; never remove a replaced user file.

@@ -775,3 +775,13 @@ test('use cases are the ### headings inside Acceptance, listed by title under ea
   assert.ok(section.includes('](../proposals/P-001.md) · status: proposed · no use cases\n'), section);
   assert.doesNotMatch(section, /DEC-001|Not a use case|they press Export/, 'steps and other sections are never copied');
 });
+
+test('build rewrites a stale generated view in place, also on Windows, and leaves no old text behind', (t) => {
+  const root = repo(t);
+  putFeature(root, metadata('F-ALPHA', { title: 'A long first title that the second build must remove completely' }));
+  assert.deepEqual(buildViews(root).errors, []);
+  putFeature(root, metadata('F-ALPHA', { title: 'Short' }));
+  assert.deepEqual(buildViews(root).errors, []);
+  assert.equal(text(root, 'spec/feature-views/F-ALPHA.md'), renderFeature(readFeatures(root).features[0]));
+  assert.deepEqual(buildViews(root, { check: true }).errors, []);
+});

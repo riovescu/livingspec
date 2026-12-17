@@ -1,6 +1,6 @@
 # Migrate to the standalone package
 
-Living Spec 0.22.0 packages the module as `@raitec/living-spec` with a Node CLI and a root Claude marketplace. The specification format remains compatible. Migration should refresh tooling, preserve project data, and verify the new installation before removing the old plugin.
+Living Spec 0.22.1 packages the module as `@raitec/living-spec` with a Node CLI and a root Claude marketplace. The specification format remains compatible. Migration should refresh tooling, preserve project data, and verify the new installation before removing the old plugin.
 
 The standalone package preserves existing agreed records and feature metadata. Migration changes the distribution and tooling, not your product's specification or approval history.
 
@@ -30,7 +30,7 @@ npm test
 npm run check
 npm run check:release
 npm pack
-npm install -g ./raitec-living-spec-0.22.0.tgz
+npm install -g ./raitec-living-spec-0.22.1.tgz
 living-spec --help
 ```
 

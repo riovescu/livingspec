@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.1 — rebuild of a feature view on Windows · 2026-12-17
+
+`features.js build` failed on Windows with `EINVAL` when it had to rewrite a generated view that already existed, so only the first build of a view worked. It now opens the file and then truncates it. Init ran into the same error and reported "feature views were not rebuilt". No format change.
+
 ## 0.22.0 — use cases in requirements · 2026-12-17
 
 **Use cases in requirements.** The Acceptance of a requirement is now written as use cases: a `### <short name>` heading, then `- Who:`, `- Situation:`, `- Action:` and `- Result:`. The requirement template has the form, the interview skill writes it (and ingest through it), and consolidate lists requirements that have none. `features.js` reads the headings: `show` and `build` add a **Use cases** section to each feature view, with the titles and the actor under each requirement and requirement proposal, and "no use cases" where there are none; `show --json` has them as `use_cases` on each requirement link. Only titles are listed: the steps stay in the requirement. Free-text Acceptance still passes every check. Generated feature views change, so run `node spec/tools/features.js build` after updating the tools.

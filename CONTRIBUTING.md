@@ -1,6 +1,6 @@
 # Contributing to Living Spec
 
-Keep changes focused. Living Spec 0.22.0 packages the record tools and Claude Code adapter together. Changes should preserve the record format, human approval model and compatibility with project-local JavaScript commands.
+Keep changes focused. Living Spec 0.22.1 packages the record tools and Claude Code adapter together. Changes should preserve the record format, human approval model and compatibility with project-local JavaScript commands.
 
 ## License and public contributions
 
@@ -29,7 +29,7 @@ npm run smoke
 
 `npm run smoke` packs and installs the real tarball into a disposable prefix, verifies the npm CLI entry point and initialized project directories, and runs feature/index commands plus the installed demo. It never publishes a package or changes the normal global npm prefix.
 
-Run checks on Linux and Windows for changes to path handling, child processes, packaging or CLI forwarding. Node 18 remains the maintained minimum. The [CI workflow release asset](https://github.com/riovescu/livingspec/releases/download/v0.22.0/ci.yml) defines Node 18, 22 and 24 on Ubuntu and Windows. Add it at `.github/workflows/ci.yml` to enable automatic CI; the publication connector lacks workflow-write permission. Do not describe a platform or Claude workflow as validated unless it was actually exercised.
+Run checks on Linux and Windows for changes to path handling, child processes, packaging or CLI forwarding. Node 18 remains the maintained minimum. The [CI workflow release asset](https://github.com/riovescu/livingspec/releases/download/v0.22.1/ci.yml) defines Node 18, 22 and 24 on Ubuntu and Windows. Add it at `.github/workflows/ci.yml` to enable automatic CI; the publication connector lacks workflow-write permission. Do not describe a platform or Claude workflow as validated unless it was actually exercised.
 
 ## Choose the right source file
 
@@ -72,7 +72,7 @@ Update documentation and add regression tests with behavior changes. Keep synthe
 
 ## Release checklist
 
-For the public GitHub plugin release, verify the MIT license and repository metadata with `npm run check:release`. Review the packed file list and keep internal documentation and confidential product data out of the distribution. Keep the package version, plugin version and documented tarball name aligned at 0.22.0.
+For the public GitHub plugin release, verify the MIT license and repository metadata with `npm run check:release`. Review the packed file list and keep internal documentation and confidential product data out of the distribution. Keep the package version, plugin version and documented tarball name aligned at 0.22.1.
 
 Run tests, package checks, the synthetic demo, and an installation from the actual `npm pack` tarball. Follow the public plugin installation steps in [migration](docs/migration.md) and verify plugin behavior in an environment with Claude Code. Local marketplace installation was tested with Claude Code 2.1.347 in an isolated configuration directory. Live interviews and admission to Anthropic's official catalog have not been tested.
 
