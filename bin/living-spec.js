@@ -12,7 +12,7 @@ const TOOLS = Object.freeze({
   index: 'build-index.js', features: 'features.js', governing: 'governing.js',
   impact: 'impact.js', repos: 'repos.js', 'new-proposal': 'new-proposal.js',
   'new-question': 'new-question.js', ratify: 'ratify.js', built: 'built.js',
-  ui: 'ui.js', comments: 'comments.js', sources: 'sources.js',
+  ui: 'ui.js', comments: 'comments.js', sources: 'sources.js', overview: 'overview.js',
 });
 
 const HELP = `Living Spec — product agreements and feature workspaces in Git
@@ -33,6 +33,7 @@ Commands:
   ui [operation]        Local product-owner interface and session channel
   comments              Read or manage review threads
   sources               Inspect or record source ingestion
+  overview              Build spec/overview.html, a readable page of the requirements
 
 Options:
   --cwd <directory>     Select a project (also accepted after the command)

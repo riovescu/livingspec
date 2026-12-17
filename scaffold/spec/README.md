@@ -24,6 +24,8 @@ Requirements: Node 18 or later on the PATH, and a recent Claude Code.
 | `spec/sources/LOG.md` | Which sources were ingested, when, and what each produced. | `sources.js` |
 | `spec/features/<F-id>.json` | Named feature identity, owners and links across areas. Coordination, not agreed spec. | The team |
 | `spec/FEATURES.md`, `spec/feature-views/` | Generated index and readable feature views. | `features.js build`; never edit by hand |
+| `spec/overview.html` | Generated page of the requirements with their use cases and the open questions. | `overview.js`; never edit by hand |
+| `spec/overview.json` | Optional: the title, introduction, groups and roles of that page. | You |
 | `spec/Product owner.base` | Obsidian views for the product owner. | Rarely |
 | `spec/INDEX.md` | One line per record. Loaded into every session. Generated. | `build-index.js` |
 | `spec/Spec.base` | Obsidian table views: open proposals, agreed by area, superseded. | You |
@@ -237,6 +239,7 @@ node spec/tools/features.js list          named features, owners and open linked
 node spec/tools/features.js show F-ID     a resolved read-only feature view; --json for agents
 node spec/tools/features.js build         regenerate FEATURES.md and feature-views/
 node spec/tools/features.js check         validate metadata and generated views without writing
+node spec/tools/overview.js               build spec/overview.html, what /living-spec:overview runs
 node spec/tools/ratify.js P-007           what /living-spec:ratify runs
 node spec/tools/built.js REQ-012          mark requirements built (on main); --clear REQ-012 takes it off
 node spec/tools/ui.js                     open the product owner's web page (starts it if needed)

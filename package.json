@@ -1,6 +1,6 @@
 {
   "name": "@raitec/living-spec",
-  "version": "0.22.1",
+  "version": "0.23.0",
   "description": "Versioned product agreements, feature workspaces and team handoffs in Git, with a CLI and a Claude Code plugin.",
   "private": true,
   "license": "MIT",

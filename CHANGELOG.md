@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0 — an overview page on request · 2026-12-17
+
+**`/living-spec:overview`** and `node spec/tools/overview.js` (`living-spec overview`) build `spec/overview.html`: one page with each requirement, agreed or still a proposal, its statement, its reason and its use cases as cards, then the open questions. It is a view, built from the files on every run, so unlike the summaries removed in 0.18.0 it holds no text of its own and nothing marks it out of date: build it again when you want it. The optional `spec/overview.json` holds what the spec files do not say: the title, a short introduction, the groups of requirements and the roles for the "Show use cases of" buttons. Without it the page has one group for each named feature. Existing projects get the tool on the next init. No format change.
+
 ## 0.22.1 — rebuild of a feature view on Windows · 2026-12-17
 
 `features.js build` failed on Windows with `EINVAL` when it had to rewrite a generated view that already existed, so only the first build of a view worked. It now opens the file and then truncates it. Init ran into the same error and reported "feature views were not rebuilt". No format change.

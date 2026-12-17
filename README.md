@@ -8,7 +8,7 @@ Living Spec keeps reviewed requirements and technical decisions in Git, together
 
 It speaks to a PM or product owner in the language of the product: users, business rules and outcomes. With a developer, it uses technical language: code, architecture and tests. The shared context connects their work without mixing who decides what the product should do with who decides how to build it.
 
-Living Spec 0.22.1 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
+Living Spec 0.23.0 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
 
 ## Role-aware language and clear responsibilities
 
@@ -42,7 +42,7 @@ Or run the corresponding slash commands inside Claude Code:
 
 Start a new Claude Code session, or reload plugins when prompted. In your product repository, use `/living-spec:init` to initialize the shared specification. The marketplace is named `living-spec-marketplace`; the plugin namespace is `living-spec`.
 
-For a reproducible installation pinned to this release, add `riovescu/livingspec#v0.22.1` instead. For team installation, use `claude plugin install living-spec@living-spec-marketplace --scope project`; each collaborator installs the plugin on their own machine.
+For a reproducible installation pinned to this release, add `riovescu/livingspec#v0.23.0` instead. For team installation, use `claude plugin install living-spec@living-spec-marketplace --scope project`; each collaborator installs the plugin on their own machine.
 
 ## Requirements
 
@@ -57,7 +57,7 @@ git clone https://github.com/riovescu/livingspec.git
 cd livingspec
 node bin/living-spec.js --help
 npm pack
-npm install -g ./raitec-living-spec-0.22.1.tgz
+npm install -g ./raitec-living-spec-0.23.0.tgz
 living-spec --help
 ```
 
@@ -96,6 +96,7 @@ Initialization writes `.claude/rules/spec.md` and an import block in `CLAUDE.md`
 | `ratify`, `built` | Ratify an approved proposal or mark a confirmed delivered requirement. |
 | `ui` | Open the local review page; `url`, `help` and `stop` manage it. |
 | `comments`, `sources` | Inspect review threads and source evidence. |
+| `overview` | Build `spec/overview.html`, one readable page of the requirements with their use cases. |
 
 Arguments are forwarded to existing JavaScript tools. `index` maps to `build-index.js`; other project commands retain their tool names. Existing commands such as `node spec/tools/features.js show F-REPORT-EXPORT --json` remain compatible. The [project guide](scaffold/spec/README.md) documents the record format and tool options.
 
@@ -131,7 +132,7 @@ Tests use the cross-platform runner `node scripts/test.js`; package checks use `
 
 The demo uses [synthetic report-export fixtures](examples/report-export/) in a temporary directory and does not change an existing project. `npm run smoke` packs the actual tarball, installs it into a temporary prefix, checks installed CLI/JSON output and runs the installed demo; it never publishes or uses your normal global prefix.
 
-The [CI workflow](https://github.com/riovescu/livingspec/releases/download/v0.22.1/ci.yml) is supplied as a release asset. Add it at `.github/workflows/ci.yml` to enable the Ubuntu/Windows and Node 18/22/24 matrix. The publication connector cannot write workflow files, so automatic CI is not enabled in the initial repository.
+The [CI workflow](https://github.com/riovescu/livingspec/releases/download/v0.23.0/ci.yml) is supplied as a release asset. Add it at `.github/workflows/ci.yml` to enable the Ubuntu/Windows and Node 18/22/24 matrix. The publication connector cannot write workflow files, so automatic CI is not enabled in the initial repository.
 
 Validate plugin components with `claude plugin validate .`. GitHub distribution makes this a custom marketplace, not an entry in Anthropic's official marketplace or a claude.ai upload. The CLI's `bin/` directory is supported by Claude Code but is incompatible with claude.ai directory submission. A live interview still requires a configured Claude Code session.
 
