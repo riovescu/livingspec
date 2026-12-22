@@ -1,14 +1,14 @@
 # Living Spec
 
-AI agents have made writing code fast. Deciding what the code should do, and agreeing on it, still takes as long as it ever did. As implementation gets cheaper, unclear intent becomes one of the main sources of delay and rework. An agent given a vague requirement doesn't always stop to ask. It can pick an interpretation and build on it, and the misunderstanding surfaces later, when it costs more to undo.
+AI agents have made writing code fast. Deciding what the code should do, and agreeing on it, still takes as long as it ever did. An agent given a vague requirement doesn't always stop to ask. It can pick an interpretation and build on it, and the misunderstanding surfaces later, when it costs more to undo.
 
-Living Spec gives your team and its AI agents a **shared product memory**: what the product should do, why decisions were made, and what is still unresolved.
+Teams make this worse when product decisions are scattered across chats, tickets and individual agent sessions. Context is lost at handoffs, the same discussions are repeated, and different people implement the same feature against different assumptions.
 
-Product decisions get scattered across chats, tickets and individual agent sessions. Context is lost at handoffs. Teams repeat the same discussions, and different people implement the same feature against different assumptions.
+Living Spec gives your team and its AI agents a **shared product memory**: what the product should do, why decisions were made, and what is still unresolved. It keeps reviewed requirements and technical decisions in Git, together with their reasoning, and connects each feature to its owners, open questions and work items. Product owners, architects, developers and testers work from the same versioned context, and so do their agents.
 
-Living Spec keeps reviewed requirements and technical decisions in Git, together with their reasoning. Each feature connects those agreements to its owners, open questions and work items. Product owners, architects, developers and testers can work from the same versioned context—and give their agents that context too. People stay in control of approvals.
+Agents propose; people approve. Product owners decide what the product should do, developers decide how to build it, and Living Spec speaks to each in their own language.
 
-It speaks to a PM or product owner in the language of the product: users, business rules and outcomes. With a developer, it uses technical language: code, architecture and tests. The shared context connects their work without mixing who decides what the product should do with who decides how to build it.
+Living Spec does not replace testing, code review or release control. It gives them an agreed, traceable reference to check against.
 
 Living Spec 0.23.0 is an open-source **Claude Code plugin**, licensed under [MIT](LICENSE). It also includes a dependency-free Node CLI and a local review page for file-based operations without Claude. Live interviews, plugin skills and plugin self-update use Claude Code.
 
