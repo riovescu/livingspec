@@ -1,5 +1,7 @@
 # Living Spec
 
+AI agents have made writing code fast. Deciding what the code should do, and agreeing on it, still takes as long as it ever did. As implementation gets cheaper, unclear intent becomes one of the main sources of delay and rework. An agent given a vague requirement doesn't always stop to ask. It can pick an interpretation and build on it, and the misunderstanding surfaces later, when it costs more to undo.
+
 Living Spec gives your team and its AI agents a **shared product memory**: what the product should do, why decisions were made, and what is still unresolved.
 
 Product decisions get scattered across chats, tickets and individual agent sessions. Context is lost at handoffs. Teams repeat the same discussions, and different people implement the same feature against different assumptions.
