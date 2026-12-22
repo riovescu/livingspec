@@ -6,7 +6,7 @@ Teams make this worse when product decisions are scattered across chats, tickets
 
 Living Spec gives your team and its AI agents a **shared product memory**: what the product should do, why decisions were made, and what is still unresolved. It keeps reviewed requirements and technical decisions in Git, together with their reasoning, and connects each feature to its owners, open questions and work items. Product owners, architects, developers and testers work from the same versioned context, and so do their agents.
 
-Agents propose; people approve. Product owners decide what the product should do, developers decide how to build it, and Living Spec speaks to each in their own language.
+**Agents propose; people approve.** Product owners decide what the product should do, developers decide how to build it, and **Living Spec speaks to each in their own language.**
 
 Living Spec does not replace testing, code review or release control. It gives them an agreed, traceable reference to check against.
 
